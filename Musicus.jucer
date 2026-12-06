@@ -4,12 +4,21 @@
               addUsingNamespaceToJuceHeader="0" displaySplashScreen="1" jucerFormatVersion="1"
               cppLanguageStandard="latest">
   <MAINGROUP id="XTPUMl" name="Musicus">
+    <GROUP id="{EE5B30A4-10CE-8391-1431-CF61D4CBA50C}" name="Resources">
+      <FILE id="BBK2xE" name="musicus-icon.png" compile="0" resource="1"
+            file="Resources/musicus-icon.png"/>
+    </GROUP>
     <GROUP id="{F9244B22-8679-E61E-AFD1-8819743430A6}" name="Source">
+      <FILE id="HgsdyM" name="Album.cpp" compile="1" resource="0" file="Source/Album.cpp"/>
       <FILE id="Pj83QV" name="Album.h" compile="0" resource="0" file="Source/Album.h"/>
       <FILE id="T0O7rM" name="Artist.cpp" compile="1" resource="0" file="Source/Artist.cpp"/>
       <FILE id="wfuIzI" name="Artist.h" compile="0" resource="0" file="Source/Artist.h"/>
       <FILE id="AG3TKQ" name="Config.cpp" compile="1" resource="0" file="Source/Config.cpp"/>
       <FILE id="lwSdEI" name="Config.h" compile="0" resource="0" file="Source/Config.h"/>
+      <FILE id="mDeJpK" name="FFTAudioTransportSource.cpp" compile="1" resource="0"
+            file="Source/FFTAudioTransportSource.cpp"/>
+      <FILE id="z5ElY7" name="FFTAudioTransportSource.h" compile="0" resource="0"
+            file="Source/FFTAudioTransportSource.h"/>
       <FILE id="q4WZew" name="ID3Tag.cpp" compile="1" resource="0" file="Source/ID3Tag.cpp"/>
       <FILE id="SmEITr" name="ID3Tag.h" compile="0" resource="0" file="Source/ID3Tag.h"/>
       <FILE id="WDKwMv" name="Library.cpp" compile="1" resource="0" file="Source/Library.cpp"/>
@@ -30,7 +39,6 @@
       <FILE id="KsVKnE" name="Utils.cpp" compile="1" resource="0" file="Source/Utils.cpp"/>
       <FILE id="BU42mM" name="Utils.h" compile="0" resource="0" file="Source/Utils.h"/>
     </GROUP>
-    <FILE id="HgsdyM" name="Album.cpp" compile="1" resource="0" file="Source/Album.cpp"/>
   </MAINGROUP>
   <JUCEOPTIONS JUCE_STRICT_REFCOUNTEDPOINTER="1" JUCE_USE_MP3AUDIOFORMAT="1"
                JUCE_USE_FLAC="1" JUCE_USE_OGGVORBIS="1"/>
@@ -51,7 +59,7 @@
         <MODULEPATH id="juce_gui_basics" path="../../Frameworks/JUCE/modules"/>
       </MODULEPATHS>
     </LINUX_MAKE>
-    <XCODE_MAC targetFolder="Builds/MacOSX">
+    <XCODE_MAC targetFolder="Builds/MacOSX" bigIcon="BBK2xE">
       <CONFIGURATIONS>
         <CONFIGURATION isDebug="1" name="Debug" macOSDeploymentTarget="10.15" osxCompatibility="10.15 SDK"/>
         <CONFIGURATION isDebug="0" name="Release" macOSDeploymentTarget="10.15" osxCompatibility="10.15 SDK"/>

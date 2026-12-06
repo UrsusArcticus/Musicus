@@ -6,6 +6,7 @@
 #include "MusicusTableModel.h"
 #include "Config.h"
 #include "Timer.h"
+#include "FFTAudioTransportSource.h"
 
 enum MusicusViewType {
     EMPTY,
@@ -51,7 +52,7 @@ private:
     std::unique_ptr<juce::AudioFormatReaderSource> readerSource;
     juce::AudioDeviceManager audioDeviceManager;
     juce::AudioSourcePlayer audioSourcePlayer;
-    juce::AudioTransportSource transportSource;
+    FFTAudioTransportSource transportSource;
     musicus::SongStatus s_status = musicus::SongStatus::NONE;
     musicus::Timer tm;
     
