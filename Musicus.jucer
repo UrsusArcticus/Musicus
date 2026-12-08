@@ -15,6 +15,10 @@
       <FILE id="wfuIzI" name="Artist.h" compile="0" resource="0" file="Source/Artist.h"/>
       <FILE id="AG3TKQ" name="Config.cpp" compile="1" resource="0" file="Source/Config.cpp"/>
       <FILE id="lwSdEI" name="Config.h" compile="0" resource="0" file="Source/Config.h"/>
+      <FILE id="rQbL3Q" name="FFTAnalysisComponent.cpp" compile="1" resource="0"
+            file="Source/FFTAnalysisComponent.cpp"/>
+      <FILE id="WDcjHY" name="FFTAnalysisComponent.h" compile="0" resource="0"
+            file="Source/FFTAnalysisComponent.h"/>
       <FILE id="mDeJpK" name="FFTAudioTransportSource.cpp" compile="1" resource="0"
             file="Source/FFTAudioTransportSource.cpp"/>
       <FILE id="z5ElY7" name="FFTAudioTransportSource.h" compile="0" resource="0"
@@ -57,6 +61,7 @@
         <MODULEPATH id="juce_events" path="../../Frameworks/JUCE/modules"/>
         <MODULEPATH id="juce_graphics" path="../../Frameworks/JUCE/modules"/>
         <MODULEPATH id="juce_gui_basics" path="../../Frameworks/JUCE/modules"/>
+        <MODULEPATH id="juce_dsp" path="../../Frameworks/JUCE/modules"/>
       </MODULEPATHS>
     </LINUX_MAKE>
     <XCODE_MAC targetFolder="Builds/MacOSX" bigIcon="BBK2xE">
@@ -73,6 +78,7 @@
         <MODULEPATH id="juce_events" path="../../juce"/>
         <MODULEPATH id="juce_graphics" path="../../juce"/>
         <MODULEPATH id="juce_gui_basics" path="../../juce"/>
+        <MODULEPATH id="juce_dsp" path="../../Frameworks/JUCE/modules"/>
       </MODULEPATHS>
     </XCODE_MAC>
   </EXPORTFORMATS>
@@ -82,6 +88,7 @@
     <MODULE id="juce_audio_formats" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
     <MODULE id="juce_core" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
     <MODULE id="juce_data_structures" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_dsp" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
     <MODULE id="juce_events" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
     <MODULE id="juce_graphics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
     <MODULE id="juce_gui_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>

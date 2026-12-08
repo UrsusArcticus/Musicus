@@ -63,23 +63,25 @@ void MainComponent::paint (juce::Graphics& g) {
 }
 
 void MainComponent::resized() {
+    auto bounds = getBounds();
     if (view == MusicusViewType::EMPTY) {
-        createNewLibBtn.setBounds(getBounds().getWidth() > 200 ? getBounds().getWidth() / 2 - 100 : 10,
-            (getBounds().getHeight() / 2) - 5,
-            getBounds().getWidth() > 200 ? 200 : getBounds().getWidth() - 20, 50);
+        createNewLibBtn.setBounds(bounds.getWidth() > 200 ? bounds.getWidth() / 2 - 100 : 10,
+            (bounds.getHeight() / 2) - 5,
+            bounds.getWidth() > 200 ? 200 : bounds.getWidth() - 20, 50);
     }
     if (view == MusicusViewType::LIBRARY) {
-        int artistTableWidth = getBounds().getWidth() * 0.2;
-        int albumTableWidth = getBounds().getWidth() * 0.5;
-        int songTableWidth = getBounds().getWidth() * 0.3;
-        int tableHeights = PLAYER_PANEL_HEIGHT + getBounds().getHeight();
+        int artistTableWidth = bounds.getWidth() * 0.2;
+        int albumTableWidth = bounds.getWidth() * 0.5;
+        int songTableWidth = bounds.getWidth() * 0.3;
+        int tableHeights = PLAYER_PANEL_HEIGHT + bounds.getHeight();
 
         artistTable.setBounds(1, PLAYER_PANEL_HEIGHT, artistTableWidth, tableHeights);
         albumTable.setBounds(artistTableWidth + 1, PLAYER_PANEL_HEIGHT, albumTableWidth, tableHeights);
         songTable.setBounds(artistTableWidth + albumTableWidth + 2, PLAYER_PANEL_HEIGHT, songTableWidth, tableHeights);
         songImage.setBounds(0, 0, 200, PLAYER_PANEL_HEIGHT);
+        fftAnalysis.setBounds(205, 0, bounds.getWidth() - 200, 90);
         if (musicLibrary->hasSelectedSong()) {
-            songLength.setBounds(getBounds().getWidth() - 35, 160, 30, 14);
+            songLength.setBounds(bounds.getWidth() - 35, 160, 30, 14);
             this->repaint();
         }
     }
@@ -132,6 +134,7 @@ void MainComponent::showLibraryView() {
     songTable.getHeader().addColumn("Duration", 3, 100);
     songTable.setModel(songTableModel);
     addAndMakeVisible(songImage);
+    addAndMakeVisible(fftAnalysis);
 
     view = MusicusViewType::LIBRARY;
     resized();
@@ -222,7 +225,9 @@ void MainComponent::playSong(Song* t) {
         auto newSource = std::make_unique<juce::AudioFormatReaderSource> (reader, true);
         transportSource.setSource (newSource.get(), 0, nullptr, reader->sampleRate);
         readerSource.reset (newSource.release());
+        fftAnalysis.setAudioSource(&transportSource);
         transportSource.start();
+        fftAnalysis.startAnalyzing();
         s_status = SongStatus::PLAYING;
         songLength.setText(create_timestring(transportSource.getLengthInSeconds()), juce::dontSendNotification);
         this->resized();

@@ -35,8 +35,13 @@ public:
     double getLengthInSeconds() const;
     bool isPlaying() const;
     bool hasStreamFinished() const;
+    juce::AudioBuffer<float> getAudioBuffer() { return buffer; }
+    bool isReady() { return ready; }
+    double getSampleRate() { return sourceSampleRate; }
 
 private:
     juce::AudioTransportSource transportSource;
     juce::AudioBuffer<float> buffer;
+    std::atomic<bool> ready = false;
+    double sourceSampleRate;
 };

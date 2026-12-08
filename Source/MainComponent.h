@@ -6,7 +6,7 @@
 #include "MusicusTableModel.h"
 #include "Config.h"
 #include "Timer.h"
-#include "FFTAudioTransportSource.h"
+#include "FFTAnalysisComponent.h"
 
 enum MusicusViewType {
     EMPTY,
@@ -47,6 +47,7 @@ private:
     juce::TextButton pauseButton;
     juce::TextButton stopButton;
     juce::ImageComponent songImage;
+    FFTAnalysisComponent fftAnalysis;
 
     juce::AudioFormatManager formatManager;
     std::unique_ptr<juce::AudioFormatReaderSource> readerSource;

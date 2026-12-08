@@ -9,6 +9,7 @@
 */
 
 #include "FFTAudioTransportSource.h"
+#include <iostream>
 
 void FFTAudioTransportSource::prepareToPlay (int samplesPerBlockExpected, double sampleRate)
 {
@@ -32,15 +33,17 @@ void FFTAudioTransportSource::getNextAudioBlock (const juce::AudioSourceChannelI
     for (int channel = 0; channel < numChannels; ++channel)
         buffer.copyFrom (channel, 0, *bufferToFill.buffer, channel,
                          bufferToFill.startSample, numSamples);
+    if (!ready) ready = true;
 }
 
 void FFTAudioTransportSource::setSource (juce::PositionableAudioSource* newSource,
                                          int readAheadBufferSize,
                                          juce::TimeSliceThread* readAheadThread,
-                                         double sourceSampleRateToCorrectFor)
+                                         double sourceSampleRate)
 {
     transportSource.setSource (newSource, readAheadBufferSize, readAheadThread,
-                               sourceSampleRateToCorrectFor);
+                               sourceSampleRate);
+    this->sourceSampleRate = sourceSampleRate;
 }
 
 void FFTAudioTransportSource::start()
