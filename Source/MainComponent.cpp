@@ -1,4 +1,5 @@
 #include "MainComponent.h"
+#include "EqualizerAnimation.h"
 #include "Utils.h"
 
 #include <filesystem>
@@ -142,7 +143,7 @@ void MainComponent::showLibraryView() {
 
 void MainComponent::createNewLibrary() {
     fc.reset (new FileChooser("Please select your music library home directory",
-                                        juce::File::getSpecialLocation(juce::File::userHomeDirectory), 
+                                        juce::File::getSpecialLocation(juce::File::userHomeDirectory),
                                         "*", false)); //true (use native look&feel) does not work on Linux with KDE
     auto librarySelectCallback = [this] (const FileChooser& chooser) {
         auto result = chooser.getURLResult();
@@ -159,66 +160,13 @@ void MainComponent::createNewLibrary() {
 }
 
 void MainComponent::playSong(Song* t) {
-    addAndMakeVisible(songLabel);
-    songLabel.setFont (juce::Font (20.0f, juce::Font::bold));
-    songLabel.setBounds (205, 90, getWidth() - 205, 20);
-    songLabel.setJustificationType (juce::Justification::centredLeft);
+    if (!playerReady) setupPlayer();
     songLabel.setText(juce::String(t->getSongName()), juce::dontSendNotification);
-    addAndMakeVisible(trackLabel);
-    trackLabel.setFont(juce::Font(8.0f));
-    trackLabel.setBounds(205, 110, 50, 8);
     trackLabel.setText(juce::String(t->getTrack()), juce::dontSendNotification);
-    addAndMakeVisible(albumLabel);
-    albumLabel.setFont(juce::Font(12.0f));
-    albumLabel.setBounds(205, 125, 300, 14);
-    albumLabel.setJustificationType(juce::Justification::centredLeft);
     albumLabel.setText(juce::String(t->getAlbum()), juce::dontSendNotification);
-    addAndMakeVisible(artistLabel);
-    artistLabel.setFont (juce::Font(12.0f));
-    artistLabel.setBounds(205, 140, 300, 14);
-    artistLabel.setJustificationType(juce::Justification::centredLeft);
     artistLabel.setText(juce::String(t->getArtist()), juce::dontSendNotification);
-    addAndMakeVisible(currentTime);
-    currentTime.setFont(juce::Font(12.0f));
-    currentTime.setBounds(205, 160, 50, 14);
     currentTime.setText("0:00", juce::dontSendNotification);
-    addAndMakeVisible(songLength);
-    songLength.setFont(juce::Font(12.0f));
-    
-    addAndMakeVisible(pauseButton);
-    pauseButton.setButtonText("Pause");
-    pauseButton.setBounds (205, 175, 70, 20);
-    pauseButton.onClick = [this] {
-        if ( s_status == SongStatus::PLAYING ) {
-            this->transportSource.stop();
-            pauseButton.setButtonText("Play");
-            s_status = SongStatus::PAUSED;
-            tm.stop();
-        }
-        else if ( s_status == SongStatus::PAUSED || s_status == SongStatus::STOPPED ) {
-            transportSource.start();
-            pauseButton.setButtonText("Pause");
-            tm.start();
-            s_status = SongStatus::PLAYING;
-            stopButton.setVisible(true);
-        }
-    };
-    stopButton.setVisible(true);
-    stopButton.setBounds (275, 175, 70, 20);
-    stopButton.onClick = [this] {
-        transportSource.stop();
-        transportSource.setPosition(0);
-        s_status = SongStatus::STOPPED;
-        tm.stop();
-        currentTime.setText("00:00", juce::dontSendNotification);
-        pauseButton.setButtonText("Play");
-        stopButton.setVisible(false);
-        repaint();
-    };
-
     loadImage(t);
-    
-    this->repaint();
 
     auto* reader = formatManager.createReaderFor (juce::File(juce::String(t->getFile())));
     if (reader != nullptr) {
@@ -233,6 +181,73 @@ void MainComponent::playSong(Song* t) {
         this->resized();
         tm.start();
     }
+}
+
+void MainComponent::setupPlayer() {
+    addAndMakeVisible(songLabel);
+    songLabel.setFont (juce::Font (juce::FontOptions (20.0f, juce::Font::bold)));
+    songLabel.setBounds (245, 90, getWidth() - 260, 20);
+    songLabel.setJustificationType (juce::Justification::centredLeft);
+    addAndMakeVisible(trackLabel);
+    trackLabel.setFont(juce::Font(juce::FontOptions(10.0f)));
+    trackLabel.setBounds(245, 112, 50, 12);
+    addAndMakeVisible(albumLabel);
+    albumLabel.setFont(juce::Font(juce::FontOptions(12.0f)));
+    albumLabel.setBounds(205, 125, 300, 14);
+    albumLabel.setJustificationType(juce::Justification::centredLeft);
+    addAndMakeVisible(artistLabel);
+    artistLabel.setFont (juce::Font(juce::FontOptions(12.0f)));
+    artistLabel.setBounds(205, 140, 300, 14);
+    artistLabel.setJustificationType(juce::Justification::centredLeft);
+    addAndMakeVisible(currentTime);
+    currentTime.setFont(juce::Font(juce::FontOptions(12.0f)));
+    currentTime.setBounds(205, 160, 50, 14);
+    addAndMakeVisible(songLength);
+    songLength.setFont(juce::Font(juce::FontOptions(12.0f)));
+    
+    addAndMakeVisible(equalizerAnimation);
+    equalizerAnimation.setBounds(205, 90, 30, 20);
+    equalizerAnimation.animate();
+    
+    addAndMakeVisible(pauseButton);
+    pauseButton.setButtonText("Pause");
+    pauseButton.setBounds (205, 175, 70, 20);
+    pauseButton.onClick = [this] {
+        if ( s_status == SongStatus::PLAYING ) {
+            this->transportSource.stop();
+            pauseButton.setButtonText("Play");
+            fftAnalysis.stopAnalyzing();
+            equalizerAnimation.stop();
+            s_status = SongStatus::PAUSED;
+            tm.stop();
+        }
+        else if ( s_status == SongStatus::PAUSED || s_status == SongStatus::STOPPED ) {
+            transportSource.start();
+            pauseButton.setButtonText("Pause");
+            tm.start();
+            fftAnalysis.startAnalyzing();
+            equalizerAnimation.animate();
+            s_status = SongStatus::PLAYING;
+            stopButton.setVisible(true);
+        }
+    };
+    stopButton.setVisible(true);
+    stopButton.setBounds (275, 175, 70, 20);
+    stopButton.onClick = [this] {
+        transportSource.stop();
+        transportSource.setPosition(0);
+        s_status = SongStatus::STOPPED;
+        tm.stop();
+        fftAnalysis.stopAnalyzing();
+        equalizerAnimation.stop();
+        currentTime.setText("00:00", juce::dontSendNotification);
+        pauseButton.setButtonText("Play");
+        stopButton.setVisible(false);
+        repaint();
+    };
+
+    playerReady = true;
+    repaint();
 }
 
 void MainComponent::loadImage(Song* t) {
@@ -280,4 +295,3 @@ void MainComponent::updateSongView() {
         tm.stop();
     }
 }
-

@@ -151,6 +151,7 @@ public:
     void paint(juce::Graphics& g) override;
     void resized() override;
     void startAnalyzing();
+    void stopAnalyzing();
     
     void setAudioSource(FFTAudioTransportSource* newSource)
     {
@@ -167,3 +168,4 @@ private:
     juce::Path fftPath;
     std::atomic<bool> prepared = false;
 };
+

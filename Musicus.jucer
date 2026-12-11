@@ -15,6 +15,10 @@
       <FILE id="wfuIzI" name="Artist.h" compile="0" resource="0" file="Source/Artist.h"/>
       <FILE id="AG3TKQ" name="Config.cpp" compile="1" resource="0" file="Source/Config.cpp"/>
       <FILE id="lwSdEI" name="Config.h" compile="0" resource="0" file="Source/Config.h"/>
+      <FILE id="PGP0uJ" name="EqualizerAnimation.cpp" compile="1" resource="0"
+            file="Source/EqualizerAnimation.cpp"/>
+      <FILE id="QhbRdZ" name="EqualizerAnimation.h" compile="0" resource="0"
+            file="Source/EqualizerAnimation.h"/>
       <FILE id="rQbL3Q" name="FFTAnalysisComponent.cpp" compile="1" resource="0"
             file="Source/FFTAnalysisComponent.cpp"/>
       <FILE id="WDcjHY" name="FFTAnalysisComponent.h" compile="0" resource="0"

@@ -186,6 +186,14 @@ void FFTAnalysisComponent::startAnalyzing()
     startTimerHz (60);
 }
 
+void FFTAnalysisComponent::stopAnalyzing()
+{
+    stopTimer();
+    fftPath.clear();
+    prepared = false;
+    repaint();
+}
+
 void FFTAnalysisComponent::resized()
 {
     repaint();

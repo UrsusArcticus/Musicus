@@ -7,6 +7,7 @@
 #include "Config.h"
 #include "Timer.h"
 #include "FFTAnalysisComponent.h"
+#include "EqualizerAnimation.h"
 
 enum MusicusViewType {
     EMPTY,
@@ -48,6 +49,7 @@ private:
     juce::TextButton stopButton;
     juce::ImageComponent songImage;
     FFTAnalysisComponent fftAnalysis;
+    EqualizerAnimation equalizerAnimation;
 
     juce::AudioFormatManager formatManager;
     std::unique_ptr<juce::AudioFormatReaderSource> readerSource;
@@ -56,18 +58,17 @@ private:
     FFTAudioTransportSource transportSource;
     musicus::SongStatus s_status = musicus::SongStatus::NONE;
     musicus::Timer tm;
-    
     musicus::Library* musicLibrary;
-    
     std::function<void(string)> library_created_event = nullptr;
-
-    int PLAYER_PANEL_HEIGHT = 200;
+    const int PLAYER_PANEL_HEIGHT = 200;
+    bool playerReady = false;
 
     void createNewLibrary();
     void playSong(musicus::Song* t);
     void paintProgressBar(juce::Graphics&);
     void updateSongView();
     void loadImage(musicus::Song*);
-    
+    void setupPlayer();
+
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MainComponent)
 };
