@@ -19,11 +19,14 @@ namespace musicus {
 class Config {
     string config_file;
     string library_path = "";
+    string window_state = "";
 public:
     Config();
     string getLibraryPath();
     void setLibraryPath(string library_path);
-    void loadConfig();
+    string getWindowState();
+    void setWindowState(string window_state);
+    bool loadConfig();
     void saveConfig();
     bool libraryExists();
 };

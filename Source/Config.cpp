@@ -55,7 +55,15 @@ void musicus::Config::setLibraryPath(string path) {
     this->library_path = path;
 }
 
-void musicus::Config::loadConfig() {
+string musicus::Config::getWindowState() {
+    return this->window_state;
+}
+
+void musicus::Config::setWindowState(string state) {
+    this->window_state = state;
+}
+
+bool musicus::Config::loadConfig() {
     juce::File appConfig{juce::String{this->config_file}};
     if ( appConfig.exists() ) {
         ondemand::parser parser;
@@ -65,9 +73,16 @@ void musicus::Config::loadConfig() {
         ondemand::object settings = r.find_field("settings");
         for (auto field : settings) {
             std::string_view key = field.unescaped_key();
-            if ( key == "library" ) this->library_path = string{field.value().get_string().value()};
+            if ( key == "library" ) {
+                this->library_path = string{field.value().get_string().value()};
+            }
+            if ( key == "window_state" ) {
+                this->window_state = string{field.value().get_string().value()};
+            }
         }
+        return true;
     }
+    return false;
 }
 
 void musicus::Config::saveConfig() {
@@ -77,6 +92,8 @@ void musicus::Config::saveConfig() {
     builder.append_colon();
     builder.start_object();
     builder.append_key_value("library", this->library_path);
+    builder.append_comma();
+    builder.append_key_value("window_state", this->window_state);
     builder.end_object();
     builder.end_object();
     string_view object{builder};

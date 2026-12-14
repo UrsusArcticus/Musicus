@@ -73,20 +73,29 @@ public:
             mainCmp->set_library_created_handler([this](string path) { config->setLibraryPath(path);});
             setContentOwned (mainCmp, true);
             config = new musicus::Config();
-            config->loadConfig();
-            if ( config->libraryExists() ) {
-                mainCmp->getMusicLibrary()->loadLibrary(config->getLibraryPath());
-                mainCmp->showLibraryView();
-            } else {
-                //juce::NativeMessageBox::(juce::MessageBoxIconType::WarningIcon, "", "");
-                cout << "Lib existiert nicht" << endl;
+            bool configLoaded = config->loadConfig();
+
+            if ( configLoaded ) {
+                if ( ! config->getLibraryPath().empty() && config->libraryExists() ) {
+                    mainCmp->getMusicLibrary()->loadLibrary(config->getLibraryPath());
+                    mainCmp->showLibraryView();
+                } else if ( ! config->getLibraryPath().empty() ) {
+                    juce::NativeMessageBox::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon, "Library error",
+                                                                juce::String::fromUTF8(("The last used library " + config->getLibraryPath()
+                                                                                        + " was not found.").c_str()));
+                    config->setLibraryPath("");
+                }
             }
 
            #if JUCE_IOS || JUCE_ANDROID
             setFullScreen (true);
            #else
             setResizable (true, true);
-            centreWithSize (getWidth(), getHeight());
+            if ( configLoaded && !config->getWindowState().empty()) {
+                restoreWindowStateFromString(config->getWindowState());
+            } else {
+                centreWithSize (getWidth(), getHeight());
+            }
            #endif
 
             setVisible (true);
@@ -94,27 +103,14 @@ public:
 
         void closeButtonPressed() override
         {
-            /*
-            juce::NativeMessageBox::showOkCancelBox(
-                juce::AlertWindow::InfoIcon,
-                "Confirm Close",
-                "Are you sure you want to quit?",
-                nullptr,
-                juce::ModalCallbackFunction::create ([this](int result)
-                {
-                    if (result != 0) // result 0 is cancel, 1 is OK
-                    {
-                        juce::JUCEApplicationBase::quit();
-                    }
-                })
-            );
-             */
+            saveState();
+            JUCEApplication::getInstance()->systemRequestedQuit();
+        }
+        
+        void saveState() {
+            config->setWindowState(getWindowStateAsString().toStdString());
             config->saveConfig();
             mainCmp->getMusicLibrary()->saveLibrary();
-            // This is called when the user tries to close this window. Here, we'll just
-            // ask the app to quit when this happens, but you can change this to do
-            // whatever you need.
-            JUCEApplication::getInstance()->systemRequestedQuit();
         }
 
         /* Note: Be careful if you override any DocumentWindow methods - the base
