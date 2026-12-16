@@ -68,7 +68,7 @@ void MainComponent::resized() {
             bounds.getWidth() > 200 ? 200 : bounds.getWidth() - 20, 50);
     }
     if (view == MusicusViewType::LIBRARY) {
-        libraryComponent.setBounds(1, PLAYER_PANEL_HEIGHT,
+        mainTabbedComponent.setBounds(1, PLAYER_PANEL_HEIGHT,
                                    bounds.getWidth() - 2,
                                    bounds.getHeight() - PLAYER_PANEL_HEIGHT);
         songImage.setBounds(0, 0, 200, PLAYER_PANEL_HEIGHT);
@@ -86,7 +86,9 @@ void MainComponent::set_library_created_handler(std::function<void(string)> f) {
 
 void MainComponent::showLibraryView() {
     removeChildComponent(&createNewLibBtn);
-    addAndMakeVisible(libraryComponent);
+    mainTabbedComponent.addTab("Library", juce::Colours::grey, &libraryComponent, false);
+    mainTabbedComponent.addTab("Playlists", juce::Colours::darkgrey, &playlistComponent, false);
+    addAndMakeVisible(mainTabbedComponent);
     libraryComponent.setLibrary(musicLibrary);
     libraryComponent.setSongSelectedHandler([this](Song* song) {
         this->playSong(song);

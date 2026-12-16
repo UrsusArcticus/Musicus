@@ -4,6 +4,7 @@
 #include <JuceHeader.h>
 #include "Library.h"
 #include "LibraryComponent.h"
+#include "PlaylistComponent.h"
 #include "Config.h"
 #include "Timer.h"
 #include "FFTAnalysisComponent.h"
@@ -30,7 +31,9 @@ public:
     void showLibraryView();
 
 private:
+    juce::TabbedComponent mainTabbedComponent{ juce::TabbedButtonBar::TabsAtTop };
     musicus::LibraryComponent libraryComponent;
+    musicus::PlaylistComponent playlistComponent;
     
     juce::TextButton createNewLibBtn;
     std::unique_ptr<juce::FileChooser> fc;
