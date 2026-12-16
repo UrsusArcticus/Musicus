@@ -17,19 +17,19 @@ private:
     string file = "";
 
 public:
-    string getSongName();
+    string getSongName() const;
     void setSongName(string name);
-    string getArtist();
+    string getArtist() const;
     void setArtist(string _artist);
-    string getAlbum();
+    string getAlbum() const;
     void setAlbum(string _album);
-    string getTrack();
+    string getTrack() const;
     void setTrack(string _track);
-    string getDuration();
+    string getDuration() const;
     void setDuration(string duration);
-    string getComposer();
+    string getComposer() const;
     void setComposer(string _composer);
-    string getFile();
+    string getFile() const;
     void setFile(string _file);
     int getTrackAsInt() const;
     bool operator<(const Song& other) const;

@@ -3,7 +3,7 @@
 #include <functional>
 #include <JuceHeader.h>
 #include "Library.h"
-#include "MusicusTableModel.h"
+#include "LibraryComponent.h"
 #include "Config.h"
 #include "Timer.h"
 #include "FFTAnalysisComponent.h"
@@ -30,12 +30,8 @@ public:
     void showLibraryView();
 
 private:
-    juce::TableListBox artistTable;
-    musicus::MusicusTableModel* artistTableModel;
-    juce::TableListBox albumTable;
-    musicus::MusicusTableModel* albumTableModel;
-    juce::TableListBox songTable;
-    musicus::MusicusTableModel* songTableModel;
+    musicus::LibraryComponent libraryComponent;
+    
     juce::TextButton createNewLibBtn;
     std::unique_ptr<juce::FileChooser> fc;
     MusicusViewType view = MusicusViewType::EMPTY;

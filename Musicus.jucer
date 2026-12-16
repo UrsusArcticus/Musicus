@@ -31,19 +31,29 @@
       <FILE id="SmEITr" name="ID3Tag.h" compile="0" resource="0" file="Source/ID3Tag.h"/>
       <FILE id="WDKwMv" name="Library.cpp" compile="1" resource="0" file="Source/Library.cpp"/>
       <FILE id="sxQ7R9" name="Library.h" compile="0" resource="0" file="Source/Library.h"/>
+      <FILE id="LComp01" name="LibraryComponent.cpp" compile="1" resource="0" file="Source/LibraryComponent.cpp"/>
+      <FILE id="LComp02" name="LibraryComponent.h" compile="0" resource="0" file="Source/LibraryComponent.h"/>
       <FILE id="kIQpWT" name="Main.cpp" compile="1" resource="0" file="Source/Main.cpp"/>
       <FILE id="sAnlgP" name="MainComponent.cpp" compile="1" resource="0"
             file="Source/MainComponent.cpp"/>
       <FILE id="Sloonb" name="MainComponent.h" compile="0" resource="0" file="Source/MainComponent.h"/>
-      <FILE id="IYHlE7" name="MusicusTableModel.cpp" compile="1" resource="0"
-            file="Source/MusicusTableModel.cpp"/>
-      <FILE id="Xgo3LL" name="MusicusTableModel.h" compile="0" resource="0"
-            file="Source/MusicusTableModel.h"/>
+      <FILE id="IYHlE7" name="LibraryTableModel.cpp" compile="1" resource="0"
+            file="Source/LibraryTableModel.cpp"/>
+      <FILE id="Xgo3LL" name="LibraryTableModel.h" compile="0" resource="0"
+            file="Source/LibraryTableModel.h"/>
+      <FILE id="Plst001" name="Playlist.cpp" compile="1" resource="0" file="Source/Playlist.cpp"/>
+      <FILE id="Plst002" name="Playlist.h" compile="0" resource="0" file="Source/Playlist.h"/>
+      <FILE id="Plst003" name="PlaylistComponent.cpp" compile="1" resource="0" file="Source/PlaylistComponent.cpp"/>
+      <FILE id="Plst004" name="PlaylistComponent.h" compile="0" resource="0" file="Source/PlaylistComponent.h"/>
+      <FILE id="Plst005" name="PlaylistTableModel.cpp" compile="1" resource="0" file="Source/PlaylistTableModel.cpp"/>
+      <FILE id="Plst006" name="PlaylistTableModel.h" compile="0" resource="0" file="Source/PlaylistTableModel.h"/>
       <FILE id="oGID6l" name="simdjson.cpp" compile="1" resource="0" file="Source/simdjson.cpp"/>
       <FILE id="Ati3yX" name="simdjson.h" compile="0" resource="0" file="Source/simdjson.h"/>
       <FILE id="lv6gul" name="Song.cpp" compile="1" resource="0" file="Source/Song.cpp"/>
       <FILE id="agMAWY" name="Song.h" compile="0" resource="0" file="Source/Song.h"/>
       <FILE id="dbuwMV" name="Timer.h" compile="0" resource="0" file="Source/Timer.h"/>
+      <FILE id="TxtDlg1" name="TextDialog.cpp" compile="1" resource="0" file="Source/TextDialog.cpp"/>
+      <FILE id="TxtDlg2" name="TextDialog.h" compile="0" resource="0" file="Source/TextDialog.h"/>
       <FILE id="KsVKnE" name="Utils.cpp" compile="1" resource="0" file="Source/Utils.cpp"/>
       <FILE id="BU42mM" name="Utils.h" compile="0" resource="0" file="Source/Utils.h"/>
     </GROUP>

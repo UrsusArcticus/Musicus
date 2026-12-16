@@ -1,6 +1,6 @@
 #include "Song.h"
 
-string musicus::Song::getSongName() {
+string musicus::Song::getSongName() const {
     return song_name;
 };
     
@@ -8,7 +8,7 @@ void musicus::Song::setSongName(string name) {
     song_name = name;
 };
     
-string musicus::Song::getArtist() {
+string musicus::Song::getArtist() const {
     return artist;
 };
 
@@ -16,7 +16,7 @@ void musicus::Song::setArtist(string _artist) {
     artist = _artist;
 };
 
-string musicus::Song::getAlbum() {
+string musicus::Song::getAlbum() const {
     return album;
 };
 
@@ -24,7 +24,7 @@ void musicus::Song::setAlbum(string _album) {
     album = _album;
 };
     
-string musicus::Song::getTrack() {
+string musicus::Song::getTrack() const {
     return this->track;
 }
     
@@ -32,7 +32,7 @@ void musicus::Song::setTrack(string _track) {
     this->track = _track;
 }
 
-string musicus::Song::getDuration() {
+string musicus::Song::getDuration() const {
     return this->duration;
 }
 
@@ -40,7 +40,7 @@ void musicus::Song::setDuration(string duration) {
     this->duration = duration;
 }
 
-string musicus::Song::getComposer() {
+string musicus::Song::getComposer() const {
     return this->composer;
 }
     
@@ -48,7 +48,7 @@ void musicus::Song::setComposer(string _composer) {
     this->composer = _composer;
 }
     
-string musicus::Song::getFile() {
+string musicus::Song::getFile() const {
     return file;
 }
 

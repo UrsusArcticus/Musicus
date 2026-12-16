@@ -51,9 +51,6 @@ MainComponent::MainComponent() {
 }
 
 MainComponent::~MainComponent() {
-    delete artistTableModel;
-    delete albumTableModel;
-    delete songTableModel;
 }
 
 //==============================================================================
@@ -71,14 +68,9 @@ void MainComponent::resized() {
             bounds.getWidth() > 200 ? 200 : bounds.getWidth() - 20, 50);
     }
     if (view == MusicusViewType::LIBRARY) {
-        int artistTableWidth = bounds.getWidth() * 0.2;
-        int albumTableWidth = bounds.getWidth() * 0.5;
-        int songTableWidth = bounds.getWidth() * 0.3;
-        int tableHeights = PLAYER_PANEL_HEIGHT + bounds.getHeight();
-
-        artistTable.setBounds(1, PLAYER_PANEL_HEIGHT, artistTableWidth, tableHeights);
-        albumTable.setBounds(artistTableWidth + 1, PLAYER_PANEL_HEIGHT, albumTableWidth, tableHeights);
-        songTable.setBounds(artistTableWidth + albumTableWidth + 2, PLAYER_PANEL_HEIGHT, songTableWidth, tableHeights);
+        libraryComponent.setBounds(1, PLAYER_PANEL_HEIGHT,
+                                   bounds.getWidth() - 2,
+                                   bounds.getHeight() - PLAYER_PANEL_HEIGHT);
         songImage.setBounds(0, 0, 200, PLAYER_PANEL_HEIGHT);
         fftAnalysis.setBounds(205, 0, bounds.getWidth() - 200, 90);
         if (musicLibrary->hasSelectedSong()) {
@@ -94,46 +86,11 @@ void MainComponent::set_library_created_handler(std::function<void(string)> f) {
 
 void MainComponent::showLibraryView() {
     removeChildComponent(&createNewLibBtn);
-    addAndMakeVisible (artistTable);
-    artistTableModel = new MusicusTableModel(MusicusTableType::ARTISTS);
-    artistTableModel->setColours(getLookAndFeel().findColour(juce::ListBox::textColourId),
-                                    getLookAndFeel().findColour(juce::ListBox::backgroundColourId));
-    artistTableModel->setLibrary(musicLibrary);
-    auto artistSelectionHandler = [this]() {
-        this->albumTable.deselectAllRows();
-        this->songTable.deselectAllRows();
-        this->albumTable.updateContent();
-        this->albumTable.repaint();
-        this->songTable.updateContent();
-        this->songTable.repaint();
-    };
-    musicLibrary->onArtistSelect(artistSelectionHandler);
-    artistTable.getHeader().addColumn("Artist", 1, 200);
-    artistTable.setModel(artistTableModel);
-
-    addAndMakeVisible (albumTable);
-    albumTableModel = new MusicusTableModel(MusicusTableType::ALBUMS);
-    albumTableModel->setColours(getLookAndFeel().findColour(juce::ListBox::textColourId),
-                                    getLookAndFeel().findColour(juce::ListBox::backgroundColourId));
-    albumTableModel->setLibrary(musicLibrary);
-    auto albumSelectionHandler = [this]() {
-        this->songTable.deselectAllRows();
-        this->songTable.updateContent();
-        this->songTable.repaint();
-    };
-    musicLibrary->onAlbumSelect(albumSelectionHandler);
-    albumTable.getHeader().addColumn("Album", 1, 200);
-    albumTable.setModel(albumTableModel);
-
-    addAndMakeVisible (songTable);
-    songTableModel = new MusicusTableModel(MusicusTableType::SONGS);
-    songTableModel->setColours(getLookAndFeel().findColour(juce::ListBox::textColourId),
-                                    getLookAndFeel().findColour(juce::ListBox::backgroundColourId));
-    songTableModel->setLibrary(musicLibrary);
-    songTable.getHeader().addColumn("Track", 1, 40);
-    songTable.getHeader().addColumn("Song Name", 2, 200);
-    songTable.getHeader().addColumn("Duration", 3, 100);
-    songTable.setModel(songTableModel);
+    addAndMakeVisible(libraryComponent);
+    libraryComponent.setLibrary(musicLibrary);
+    libraryComponent.setSongSelectedHandler([this](Song* song) {
+        this->playSong(song);
+    });
     addAndMakeVisible(songImage);
     addAndMakeVisible(fftAnalysis);
 
