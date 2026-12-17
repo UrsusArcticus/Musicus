@@ -83,7 +83,27 @@ void musicus::LibraryTableModel::cellClicked(int rowNumber, int columnId, const 
             library->selectAlbumAt(rowNumber);
             break;
         case musicus::MusicusTableType::SONGS:
+            if ( e.mods.isPopupMenu() ) {
+                showPopupMenuForRow(rowNumber, columnId, e);
+                break;
+            }
             library->selectSongAt(rowNumber);
-            break;
     }
+}
+
+void musicus::LibraryTableModel::showPopupMenuForRow(int rowNumber, int columnId, const juce::MouseEvent &event) {
+    juce::PopupMenu menu;
+    menu.addItem (1, "Add to Playlist");
+    auto options = juce::PopupMenu::Options()
+                               .withTargetComponent (nullptr)
+                               .withMousePosition();
+    menu.showMenuAsync (options, [this, rowNumber] (int result) {
+        if (result == 0)
+            return; // menu dismissed
+        if (result == 1 ) {
+            juce::NativeMessageBox::showMessageBoxAsync(juce::MessageBoxIconType::InfoIcon,
+                                                        "Add song to playlist",
+                                                        "Add song " + library->getSongNameAt(rowNumber) + " to playlist");
+        }
+    });
 }

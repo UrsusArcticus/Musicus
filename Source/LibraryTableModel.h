@@ -18,6 +18,8 @@ private:
     musicus::Library* library = nullptr;
     MusicusTableType type;
     std::function<void()> rowSelectionHandler;
+    
+    void showPopupMenuForRow(int rowNumber, int columnId, const juce::MouseEvent& event);
 
 public:
     LibraryTableModel(MusicusTableType type) {
