@@ -7,14 +7,16 @@ namespace musicus {
 
 class TextDialog : public juce::Component {
 public:
+    using FinishedHandler = std::function<void(const juce::String&, bool)>;
+
     TextDialog();
+    static void showDialog(const juce::String& title, const juce::String& description,
+                           FinishedHandler finishedHandler);
 
     void setDescription(const juce::String& description);
     juce::String getDescription() const;
     void setText(const juce::String& text);
     juce::String getText() const;
-    void setOkHandler(std::function<void(const juce::String&)> handler);
-    void setCancelHandler(std::function<void()> handler);
     void resized() override;
 
 private:
@@ -22,11 +24,11 @@ private:
     juce::TextEditor textEditor;
     juce::TextButton okButton{"OK"};
     juce::TextButton cancelButton{"Cancel"};
-    std::function<void(const juce::String&)> okHandler;
-    std::function<void()> cancelHandler;
+    FinishedHandler finishedHandler;
 
     void accept();
     void cancel();
+    void finish(bool accepted);
 };
 
 }

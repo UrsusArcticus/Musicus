@@ -1,8 +1,16 @@
 #include "PlaylistComponent.h"
+#include "TextDialog.h"
+
+#include <utility>
 
 namespace musicus {
 
 PlaylistComponent::PlaylistComponent() {
+    addAndMakeVisible(topBar);
+    topBar.addAndMakeVisible(addPlaylist);
+    addPlaylist.setButtonText("Add Playlist");
+    addPlaylist.onClick = [this]() { showCreatePlaylistDialog(); };
+
     playlistBox.setModel(this);
     addAndMakeVisible(playlistBox);
     addAndMakeVisible(noPlaylistLabel);
@@ -10,10 +18,9 @@ PlaylistComponent::PlaylistComponent() {
     noPlaylistLabel.setJustificationType(juce::Justification::centred);
     addAndMakeVisible(createPlaylistButton);
     createPlaylistButton.setButtonText("Create Playlist");
-    createPlaylistButton.onClick = [this]() {
-        juce::NativeMessageBox::showMessageBoxAsync(juce::AlertWindow::InfoIcon, "Playlist", "Create Playlist");
-    };
-
+    createPlaylistButton.onClick = [this]() { showCreatePlaylistDialog(); };
+    playlistBox.setModel(this);
+    addAndMakeVisible(playlistBox);
     songsTableModel.setColours(getLookAndFeel().findColour(juce::ListBox::textColourId),
                                getLookAndFeel().findColour(juce::ListBox::backgroundColourId));
     addAndMakeVisible(songsTable);
@@ -24,9 +31,32 @@ PlaylistComponent::PlaylistComponent() {
     songsTable.getHeader().addColumn("Duration", 5, 90);
     songsTable.setModel(&songsTableModel);
 
+    topBar.setVisible(false);
     playlistBox.setVisible(false);
     songsTable.setVisible(false);
     noPlaylistLabel.setVisible(true);
+}
+
+void PlaylistComponent::showPlaylistComponents() {
+    topBar.setVisible(true);
+    playlistBox.setVisible(true);
+    songsTable.setVisible(true);
+    noPlaylistLabel.setVisible(false);
+    createPlaylistButton.setVisible(false);
+    resized();
+}
+
+void PlaylistComponent::showCreatePlaylistDialog() {
+    TextDialog::showDialog("Create Playlist", "Enter a playlist name:",
+        [this](const juce::String& name, bool accepted) {
+            if (accepted) {
+                playlists.push_back(new Playlist(name.toStdString()));
+                if (playlists.size() == 1) {
+                    showPlaylistComponents();
+                }
+                playlistBox.updateContent();
+            }
+        });
 }
 
 void PlaylistComponent::setPlaylists(const std::vector<Playlist*>& newPlaylists) {
@@ -78,6 +108,10 @@ void PlaylistComponent::setSongSelectedHandler(std::function<void(Song*)> handle
     songsTableModel.setSongSelectedHandler(songSelectedHandler);
 }
 
+void PlaylistComponent::setPlaylistCreatedHandler(std::function<void(const juce::String&)> handler) {
+    playlistCreatedHandler = std::move(handler);
+}
+
 int PlaylistComponent::getNumRows() {
     return static_cast<int>(playlists.size());
 }
@@ -106,11 +140,13 @@ void PlaylistComponent::resized() {
     auto bounds = getLocalBounds();
     if (playlists.empty()) {
         const int contentWidth = bounds.getWidth() > 200 ? 200 : bounds.getWidth() - 20;
-        const int contentX = (bounds.getWidth() - contentWidth) / 2;
-        const int buttonY = (bounds.getHeight() / 2) - 5;
+        const int contentX = bounds.getX() + (bounds.getWidth() - contentWidth) / 2;
+        const int buttonY = bounds.getY() + (bounds.getHeight() / 2) - 5;
         noPlaylistLabel.setBounds(contentX, buttonY - 35, contentWidth, 25);
         createPlaylistButton.setBounds(contentX, buttonY, contentWidth, 50);
     } else {
+        topBar.setBounds(bounds.removeFromTop(50));
+        addPlaylist.setBounds(topBar.getLocalBounds().reduced(12).removeFromLeft(150));
         playlistBox.setBounds(bounds.removeFromLeft(bounds.getWidth() * 3 / 10));
         songsTable.setBounds(bounds);
     }

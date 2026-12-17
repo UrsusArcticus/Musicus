@@ -18,6 +18,24 @@ TextDialog::TextDialog() {
     cancelButton.onClick = [this] { cancel(); };
 }
 
+void TextDialog::showDialog(const juce::String& title, const juce::String& description,
+                            FinishedHandler handler) {
+    auto* dialog = new TextDialog();
+    dialog->setDescription(description);
+    dialog->finishedHandler = std::move(handler);
+    dialog->setSize(400, 130);
+
+    juce::DialogWindow::LaunchOptions options;
+    options.content = juce::OptionalScopedPointer<juce::Component>(dialog, true);
+    options.dialogTitle = title;
+    options.dialogBackgroundColour = juce::LookAndFeel::getDefaultLookAndFeel()
+        .findColour(juce::ResizableWindow::backgroundColourId);
+    options.escapeKeyTriggersCloseButton = true;
+    options.resizable = false;
+    options.useNativeTitleBar = true;
+    options.launchAsync();
+}
+
 void TextDialog::setDescription(const juce::String& description) {
     descriptionLabel.setText(description, juce::dontSendNotification);
 }
@@ -34,23 +52,15 @@ juce::String TextDialog::getText() const {
     return textEditor.getText();
 }
 
-void TextDialog::setOkHandler(std::function<void(const juce::String&)> handler) {
-    okHandler = std::move(handler);
-}
-
-void TextDialog::setCancelHandler(std::function<void()> handler) {
-    cancelHandler = std::move(handler);
-}
-
 void TextDialog::resized() {
     auto area = getLocalBounds().reduced(12);
     const int buttonHeight = 28;
     const int spacing = 8;
 
     auto buttons = area.removeFromBottom(buttonHeight);
-    cancelButton.setBounds(buttons.removeFromRight(86));
-    buttons.removeFromRight(spacing);
     okButton.setBounds(buttons.removeFromRight(86));
+    buttons.removeFromRight(spacing);
+    cancelButton.setBounds(buttons.removeFromRight(86));
 
     area.removeFromBottom(spacing);
     textEditor.setBounds(area.removeFromBottom(30));
@@ -59,14 +69,21 @@ void TextDialog::resized() {
 }
 
 void TextDialog::accept() {
-    if (okHandler) {
-        okHandler(textEditor.getText());
-    }
+    finish(true);
 }
 
 void TextDialog::cancel() {
-    if (cancelHandler) {
-        cancelHandler();
+    finish(false);
+}
+
+void TextDialog::finish(bool accepted) {
+    auto handler = std::move(finishedHandler);
+    const auto text = textEditor.getText();
+    if (auto* window = findParentComponentOfClass<juce::DialogWindow>()) {
+        window->exitModalState(0);
+    }
+    if (handler) {
+        handler(text, accepted);
     }
 }
 

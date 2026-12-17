@@ -12,7 +12,7 @@ enum MusicusTableType {
 
 class LibraryTableModel : public juce::TableListBoxModel {
 private:
-    juce::Font font{ 14.0f };
+    juce::Font font = juce::Font(juce::FontOptions(14.0f));
     juce::Colour textColour;
     juce::Colour backgroundColor;
     musicus::Library* library = nullptr;
