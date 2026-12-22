@@ -13,10 +13,11 @@
 #include <JuceHeader.h>
 
 // Wraps around an AudioTransportSource and forwards playback through AudioSource.
-class FFTAudioTransportSource : public juce::AudioSource
+// Keeps the 
+class AnalysisAudioTransportSource : public juce::AudioSource
 {
 public:
-    FFTAudioTransportSource() = default;
+    AnalysisAudioTransportSource() = default;
 
     void prepareToPlay (int samplesPerBlockExpected, double sampleRate) override;
     void releaseResources() override;
@@ -30,6 +31,7 @@ public:
     void start();
     void stop();
     void setPosition (double positionInSeconds);
+    void setBufferSize (int numSamples);
 
     double getCurrentPosition() const;
     double getLengthInSeconds() const;
@@ -42,6 +44,7 @@ public:
 private:
     juce::AudioTransportSource transportSource;
     juce::AudioBuffer<float> buffer;
+    std::atomic<int> bufferSize { 0 };
     std::atomic<bool> ready = false;
     double sourceSampleRate;
 };

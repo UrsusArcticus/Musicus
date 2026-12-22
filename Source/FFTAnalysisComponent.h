@@ -11,7 +11,7 @@
 #pragma once
 
 #include <JuceHeader.h>
-#include "FFTAudioTransportSource.h"
+#include "AnalysisAudioTransportSource.h"
 #include <array>
 
 template<typename T>
@@ -94,11 +94,12 @@ struct FFTDataGenerator
     
     void changeOrder(FFTOrder newOrder);
     
-    //==============================================================================
     int getFFTSize() const { return 1 << order; }
+    
     int getNumAvailableFFTDataBlocks() const { return fftDataFifo.getNumAvailableForReading(); }
-    //==============================================================================
+    
     bool getFFTData(BlockType& fftData) { return fftDataFifo.pull(fftData); }
+    
 private:
     FFTOrder order;
     BlockType fftData;
@@ -132,13 +133,13 @@ struct AnalyzerPathGenerator
         return pathFifo.pull(path);
     }
     
-    void setAudioSource(FFTAudioTransportSource *audioSource)
+    void setAudioSource(AnalysisAudioTransportSource *audioSource)
     {
         this->audioSource = audioSource;
     }
 private:
     Fifo<PathType> pathFifo;
-    FFTAudioTransportSource *audioSource = nullptr;
+    AnalysisAudioTransportSource *audioSource = nullptr;
 };
 
 
@@ -153,16 +154,17 @@ public:
     void startAnalyzing();
     void stopAnalyzing();
     
-    void setAudioSource(FFTAudioTransportSource* newSource)
+    void setAudioSource(AnalysisAudioTransportSource* newSource)
     {
         audioSource = newSource;
         pathGenerator.setAudioSource(newSource);
+        audioSource->setBufferSize(fftDataGenerator.getFFTSize());
     }
     
 private:
     void timerCallback() override;
     
-    FFTAudioTransportSource* audioSource = nullptr;
+    AnalysisAudioTransportSource* audioSource = nullptr;
     AnalyzerPathGenerator<juce::Path> pathGenerator;
     FFTDataGenerator<std::vector<float>> fftDataGenerator;
     juce::Path fftPath;

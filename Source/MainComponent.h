@@ -54,7 +54,7 @@ private:
     std::unique_ptr<juce::AudioFormatReaderSource> readerSource;
     juce::AudioDeviceManager audioDeviceManager;
     juce::AudioSourcePlayer audioSourcePlayer;
-    FFTAudioTransportSource transportSource;
+    AnalysisAudioTransportSource transportSource;
     musicus::SongStatus s_status = musicus::SongStatus::NONE;
     musicus::Timer tm;
     musicus::Library* musicLibrary;
