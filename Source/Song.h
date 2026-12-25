@@ -5,7 +5,7 @@
 using std::string;
 
 namespace musicus {
-	
+    
 class Song {
 private:
     string song_name = "";
@@ -15,6 +15,7 @@ private:
     string duration = "";
     string composer = "";
     string file = "";
+    string uid = "";
 
 public:
     string getSongName() const;
@@ -31,6 +32,8 @@ public:
     void setComposer(string _composer);
     string getFile() const;
     void setFile(string _file);
+    string getUid() const;
+    void setUid(string _uid);
     int getTrackAsInt() const;
     bool operator<(const Song& other) const;
 };

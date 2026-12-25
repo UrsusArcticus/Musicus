@@ -59,6 +59,7 @@ namespace musicus {
         bool hasSelectedAlbum();
         bool hasSelectedArtist();
         bool hasSelectedSong();
+        bool hasSongInAnyPlaylist(Song* song);
 
         bool initializeNewLibrary(string root_directory);
         bool loadLibrary(string root_directory);

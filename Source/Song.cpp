@@ -56,6 +56,14 @@ void musicus::Song::setFile(string _file) {
     this->file = _file;
 }
 
+string musicus::Song::getUid() const {
+    return uid;
+}
+
+void musicus::Song::setUid(string _uid) {
+    uid = _uid;
+}
+
 int musicus::Song::getTrackAsInt() const {
     try {
         size_t si = track.find_first_of("/");

@@ -3,6 +3,7 @@
 #include "ID3Tag.h"
 #include "Utils.h"
 #include "simdjson.h"
+#include <JuceHeader.h>
 
 #include <string>
 #include <filesystem>
@@ -71,6 +72,11 @@ void musicus::Library::addSong(Song *t) {
     this->artists->push_back(newArtist);
 }
 
+musicus::Library::Library() {
+    this->artists = new vector<Artist*>();
+    this->playlists = new vector<Playlist*>();
+}
+
 void musicus::Library::addSongToPlaylist(int playlistId, Song* song) {
     if (song == nullptr) {
         return;
@@ -81,6 +87,7 @@ void musicus::Library::addSongToPlaylist(int playlistId, Song* song) {
             if (playlistsChangedHandler) {
                 playlistsChangedHandler();
             }
+            status = LibraryStatus::MODIFIED;
         }
     }
 }
@@ -95,6 +102,7 @@ void musicus::Library::createPlaylist(string name) {
     }
     new_playlist->setId(nextId);
     playlists->push_back(new_playlist);
+    status = LibraryStatus::MODIFIED;
 }
 
 Song* musicus::Library::createSongFromFile(string audio_file) {
@@ -205,6 +213,18 @@ bool musicus::Library::hasSelectedSong() {
     return selectedSong != nullptr;
 }
 
+bool musicus::Library::hasSongInAnyPlaylist(Song* song) {
+    if (song == nullptr || playlists == nullptr) {
+        return false;
+    }
+    for (const auto* playlist : *playlists) {
+        if (playlist != nullptr && playlist->hasSong(song)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool musicus::Library::initializeNewLibrary(string root_directory) {
     this->root_directory = root_directory;
     for (const auto & entry : fs::recursive_directory_iterator(root_directory)) {
@@ -219,11 +239,6 @@ bool musicus::Library::initializeNewLibrary(string root_directory) {
     return true;
 }
 
-musicus::Library::Library() {
-    this->artists = new vector<Artist*>();
-    this->playlists = new vector<Playlist*>();
-}
-
 bool musicus::Library::loadLibrary(string root_directory) {
     if (this->status != LibraryStatus::EMPTY) return false;
     simdjson::ondemand::parser parser;
@@ -231,7 +246,7 @@ bool musicus::Library::loadLibrary(string root_directory) {
     auto text = simdjson::padded_string::load(fp);
     auto document = parser.iterate(text);
     auto root_object = document.get_object();
-    auto data = root_object.find_field("data");
+    auto data = root_object.find_field("library");
     for (auto artist_object : data.get_array()) {
         Artist *artist = new Artist(string{artist_object.find_field("n").get_string().value()});
         for (auto album_object : artist_object.find_field("a").get_array()) {
@@ -252,6 +267,7 @@ bool musicus::Library::loadLibrary(string root_directory) {
         }
         artists->push_back(artist);
     }
+    this->root_directory = root_directory;
     return true;
 }
 
@@ -297,7 +313,7 @@ bool musicus::Library::saveLibrary() {
     if ( this->status != LibraryStatus::MODIFIED) return false;
     simdjson::builder::string_builder builder;
     builder.start_object();
-    builder.escape_and_append_with_quotes("data");
+    builder.escape_and_append_with_quotes("library");
     builder.append_colon();
     builder.start_array();
     for ( auto it_a = artists->cbegin(); it_a != artists->cend(); ++it_a) {
@@ -317,6 +333,9 @@ bool musicus::Library::saveLibrary() {
             builder.start_array();
             auto songs = (*it_al)->getSongs();
             for (auto it_s = songs->cbegin(); it_s != songs->cend(); ++it_s ) {
+                if ( hasSongInAnyPlaylist(*it_s) && (*it_s)->getUid().empty()) {
+                    (*it_s)->setUid(juce::Uuid().toString().toStdString());
+                }
                 builder.start_object();
                 builder.append_key_value("n", (*it_s)->getSongName());
                 builder.append_comma();
@@ -327,6 +346,8 @@ bool musicus::Library::saveLibrary() {
                 builder.append_key_value("d", (*it_s)->getDuration());
                 builder.append_comma();
                 builder.append_key_value("c", (*it_s)->getComposer());
+                builder.append_comma();
+                builder.append_key_value("uid", (*it_s)->getUid());
                 builder.end_object();
                 if ( next(it_s) != songs->cend() ) {
                     builder.append_comma();
@@ -345,10 +366,53 @@ bool musicus::Library::saveLibrary() {
         }
     }
     builder.end_array();
+    builder.append_comma();
+    builder.escape_and_append_with_quotes("playlists");
+    builder.append_colon();
+    builder.start_array();
+    bool firstPlaylist = true;
+    if (playlists != nullptr) {
+        for (const auto* playlist : *playlists) {
+            if (playlist == nullptr) {
+                continue;
+            }
+            if (!firstPlaylist) {
+                builder.append_comma();
+            }
+            firstPlaylist = false;
+
+            builder.start_object();
+            builder.append_key_value("name", playlist->getName());
+            builder.append_comma();
+            builder.escape_and_append_with_quotes("songs");
+            builder.append_colon();
+            builder.start_array();
+            bool firstSong = true;
+            for (auto* song : playlist->getSongs()) {
+                if (song == nullptr) {
+                    continue;
+                }
+                if (song->getUid().empty()) {
+                    song->setUid(juce::Uuid().toString().toStdString());
+                }
+                if (!firstSong) {
+                    builder.append_comma();
+                }
+                firstSong = false;
+                builder.escape_and_append_with_quotes(song->getUid());
+            }
+            builder.end_array();
+            builder.end_object();
+        }
+    }
+    builder.end_array();
     builder.end_object();
     std::string_view contents{builder};
-    string fp = root_directory.append("/.metadata.musicuslib");
-    std::ofstream file{fp};
+    string fp = root_directory + "/.metadata.musicuslib";
+    std::ofstream file{fp, std::ios::out | std::ios::trunc};
+    if (!file.is_open()) {
+        return false;
+    }
     file << string{contents.begin(), contents.end()};
     file.close();
     this->status = LibraryStatus::LOADED;
