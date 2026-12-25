@@ -90,6 +90,7 @@ void MainComponent::showLibraryView() {
     mainTabbedComponent.addTab("Playlists", juce::Colours::darkgrey, &playlistComponent, false);
     addAndMakeVisible(mainTabbedComponent);
     libraryComponent.setLibrary(musicLibrary);
+    playlistComponent.setLibrary(musicLibrary);
     libraryComponent.setSongSelectedHandler([this](Song* song) {
         this->playSong(song);
     });

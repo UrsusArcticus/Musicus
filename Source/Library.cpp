@@ -17,16 +17,13 @@ using std::vector;
 using musicus::Artist;
 using musicus::Album;
 using musicus::Song;
+using musicus::Playlist;
 using musicus::split_string;
 using musicus::ID3Tag;
 using musicus::ID3Tag_Field;
 
 void readTagAndStore(Song*);
 string guessTrackInfo(string, string);
-
-musicus::Library::Library() {
-    this->artists = new vector<Artist*>();
-}
 
 bool has_audiofile_ending(string f) {
     string audio_file_extensions[] = {"mp3", "flac", "wma", "wav", "m4a"};
@@ -37,50 +34,6 @@ bool has_audiofile_ending(string f) {
         }
     }
     return false;
-}
-
-bool musicus::Library::initializeNewLibrary(string root_directory) {
-    this->root_directory = root_directory;
-    for (const auto & entry : fs::recursive_directory_iterator(root_directory)) {
-        string f = entry.path();
-        if (has_audiofile_ending(f)) {
-            this->addSong(this->createSongFromFile(f));
-        }
-    }
-    std::sort(artists->begin(), artists->end());
-    sortLibrary();
-    this->status = LibraryStatus::MODIFIED;
-    return true;
-}
-
-Song* musicus::Library::createSongFromFile(string audio_file) {
-    Song* t = new Song();
-    t->setFile(audio_file);
-    readTagAndStore(t);
-    string relative_audiofile_path = audio_file.substr(this->root_directory.length() + 1);
-    if ( t->getSongName() == "" ) {
-        t->setSongName(guessTrackInfo("title", relative_audiofile_path));
-    }
-    if ( t->getAlbum() == "" ) {
-        t->setAlbum(guessTrackInfo("album", relative_audiofile_path));
-    }
-    if ( t->getArtist() == "" ) {
-        t->setArtist(guessTrackInfo("artist", relative_audiofile_path));
-    }
-    return t;
-}
-
-void musicus::Library::readTagAndStore(Song* t) {
-    ID3Tag tag(t->getFile());
-    t->setArtist(tag.getField(ID3Tag_Field::ARTIST));
-    t->setAlbum(tag.getField(ID3Tag_Field::ALBUM));
-    t->setSongName(tag.getField(ID3Tag_Field::TITLE));
-    t->setTrack(tag.getField(ID3Tag_Field::TRACK));
-    t->setComposer(tag.getField(ID3Tag_Field::COMPOSER));
-    if ( durationRequestHandler != nullptr ) {
-        double duration = durationRequestHandler(t->getFile());
-        t->setDuration( duration == 0 ? "" : create_timestring(duration) );
-    }
 }
 
 // Use File name for Track Info if an Id3 Tag is not available or can not be read
@@ -118,8 +71,54 @@ void musicus::Library::addSong(Song *t) {
     this->artists->push_back(newArtist);
 }
 
-musicus::LibraryStatus musicus::Library::getLibraryStatus() {
-    return status;
+void musicus::Library::addSongToPlaylist(int playlistId, Song* song) {
+    if (song == nullptr) {
+        return;
+    }
+    if (auto* playlist = getPlaylist(playlistId)) {
+        if (!playlist->hasSong(song)) {
+            playlist->addSong(song);
+            if (playlistsChangedHandler) {
+                playlistsChangedHandler();
+            }
+        }
+    }
+}
+
+void musicus::Library::createPlaylist(string name) {
+    Playlist *new_playlist = new Playlist(name);
+    int nextId = 1;
+    for (const auto* playlist : *playlists) {
+        if (playlist != nullptr && playlist->getId() >= nextId) {
+            nextId = playlist->getId() + 1;
+        }
+    }
+    new_playlist->setId(nextId);
+    playlists->push_back(new_playlist);
+}
+
+Song* musicus::Library::createSongFromFile(string audio_file) {
+    Song* t = new Song();
+    t->setFile(audio_file);
+    readTagAndStore(t);
+    string relative_audiofile_path = audio_file.substr(this->root_directory.length() + 1);
+    if ( t->getSongName() == "" ) {
+        t->setSongName(guessTrackInfo("title", relative_audiofile_path));
+    }
+    if ( t->getAlbum() == "" ) {
+        t->setAlbum(guessTrackInfo("album", relative_audiofile_path));
+    }
+    if ( t->getArtist() == "" ) {
+        t->setArtist(guessTrackInfo("artist", relative_audiofile_path));
+    }
+    return t;
+}
+
+string musicus::Library::getAlbumNameAt(int index) {
+    if (selectedArtist != nullptr && index < selectedArtist->getAlbums()->size()) {
+        return selectedArtist->getAlbums()->at(index)->getName();
+    }
+    return "";
 }
 
 int musicus::Library::getArtistCount() {
@@ -130,18 +129,36 @@ string musicus::Library::getArtistNameAt(int i) {
     return artists->at(i)->getName();
 }
 
-string musicus::Library::getSongNameAt(int i) {
-    if ( selectedAlbum && i < selectedAlbum->getSongs()->size() ) {
-        return selectedAlbum->getSongs()->at(i)->getSongName();
-    }
-    return "";
+musicus::LibraryStatus musicus::Library::getLibraryStatus() {
+    return status;
 }
 
-string musicus::Library::getSongTrackAt(int i) {
-    if ( selectedAlbum && i < selectedAlbum->getSongs()->size() ) {
-        return selectedAlbum->getSongs()->at(i)->getTrack();
+Playlist* musicus::Library::getPlaylist(int id) {
+    if (playlists == nullptr) {
+        return nullptr;
     }
-    return "";
+    for (auto* playlist : *playlists) {
+        if (playlist != nullptr && playlist->getId() == id) {
+            return playlist;
+        }
+    }
+    return nullptr;
+}
+
+vector<Playlist*>* musicus::Library::getPlaylists() const {
+    return playlists;
+}
+
+Album* musicus::Library::getSelectedAlbum() const {
+    return selectedAlbum;
+}
+
+Artist* musicus::Library::getSelectedArtist() const {
+    return selectedArtist;
+}
+
+Song* musicus::Library::getSelectedSong() const {
+    return selectedSong;
 }
 
 string musicus::Library::getSongDurationAt(int i) {
@@ -151,39 +168,11 @@ string musicus::Library::getSongDurationAt(int i) {
     return "";
 }
 
-void musicus::Library::setLibraryReadyEventHandler(void(*handler)()) {
-    libraryReadyHandler = handler;
-}
-
-void musicus::Library::setLibraryLoadingEventHandler(void(*handler)()) {
-    libraryLoadingHandler = handler;
-}
-
-void musicus::Library::selectArtistAt(int index) {
-    if (index < artists->size()) {
-        selectedArtist = artists->at(index);
-        if (artistSelectedHandler) {
-            artistSelectedHandler();
-        }
+string musicus::Library::getSongNameAt(int i) {
+    if ( selectedAlbum && i < selectedAlbum->getSongs()->size() ) {
+        return selectedAlbum->getSongs()->at(i)->getSongName();
     }
-}
-
-void musicus::Library::selectAlbumAt(int index) {
-    if (selectedArtist != nullptr && index < selectedArtist->getAlbums()->size()) {
-        selectedAlbum = selectedArtist->getAlbums()->at(index);
-        if (albumSelectedHandler) {
-            albumSelectedHandler();
-        }
-    }
-}
-
-void musicus::Library::selectSongAt(int index) {
-    if (selectedAlbum != nullptr && index < selectedAlbum->getSongs()->size()) {
-        selectedSong = selectedAlbum->getSongs()->at(index);
-        if (songSelectedHandler) {
-            songSelectedHandler(selectedSong);
-        }
-    }
+    return "";
 }
 
 Song* musicus::Library::getSongOfSelectedAlbumAt(int index) {
@@ -193,51 +182,46 @@ Song* musicus::Library::getSongOfSelectedAlbumAt(int index) {
     return nullptr;
 }
 
-string musicus::Library::getAlbumNameAt(int index) {
-    if (selectedArtist != nullptr && index < selectedArtist->getAlbums()->size()) {
-        return selectedArtist->getAlbums()->at(index)->getName();
+string musicus::Library::getSongTrackAt(int i) {
+    if ( selectedAlbum && i < selectedAlbum->getSongs()->size() ) {
+        return selectedAlbum->getSongs()->at(i)->getTrack();
     }
     return "";
 }
 
-bool musicus::Library::hasSelectedArtist() {
-    return selectedArtist != nullptr;
+bool musicus::Library::hasPlaylists() const {
+    return playlists != nullptr && !playlists->empty();
 }
 
 bool musicus::Library::hasSelectedAlbum() {
     return selectedAlbum != nullptr;
 }
 
-Artist* musicus::Library::getSelectedArtist() const {
-    return selectedArtist;
-}
-
-Album* musicus::Library::getSelectedAlbum() const {
-    return selectedAlbum;
-}
-
-Song* musicus::Library::getSelectedSong() const {
-    return selectedSong;
+bool musicus::Library::hasSelectedArtist() {
+    return selectedArtist != nullptr;
 }
 
 bool musicus::Library::hasSelectedSong() {
     return selectedSong != nullptr;
 }
 
-void musicus::Library::onArtistSelect(std::function<void()> handler) {
-    this->artistSelectedHandler = handler;
+bool musicus::Library::initializeNewLibrary(string root_directory) {
+    this->root_directory = root_directory;
+    for (const auto & entry : fs::recursive_directory_iterator(root_directory)) {
+        string f = entry.path();
+        if (has_audiofile_ending(f)) {
+            this->addSong(this->createSongFromFile(f));
+        }
+    }
+    std::sort(artists->begin(), artists->end());
+    sortLibrary();
+    this->status = LibraryStatus::MODIFIED;
+    return true;
 }
 
-void musicus::Library::onAlbumSelect(std::function<void()> handler) {
-    this->albumSelectedHandler = handler;
-}
-
-void musicus::Library::onSongSelect(std::function<void(Song*)> handler) {
-    this->songSelectedHandler = handler;
-}
-
-void musicus::Library::setDurationRequestHandler(std::function<double(string)> handler) {
-    this->durationRequestHandler = handler;
+musicus::Library::Library() {
+    this->artists = new vector<Artist*>();
+    this->playlists = new vector<Playlist*>();
 }
 
 bool musicus::Library::loadLibrary(string root_directory) {
@@ -269,6 +253,44 @@ bool musicus::Library::loadLibrary(string root_directory) {
         artists->push_back(artist);
     }
     return true;
+}
+
+musicus::SongImage musicus::Library::loadSongImage(Song *t) {
+    ID3Tag tag(t->getFile());
+    ID3_PictureFrame *frame = tag.getPicture();
+    SongImage img;
+    if ( frame != nullptr ) {
+        img.data = frame->data;
+        img.size = frame->size;
+    } else {
+        img.size = 0;
+    }
+    return img;
+}
+
+void musicus::Library::onAlbumSelect(std::function<void()> handler) {
+    this->albumSelectedHandler = handler;
+}
+
+void musicus::Library::onArtistSelect(std::function<void()> handler) {
+    this->artistSelectedHandler = handler;
+}
+
+void musicus::Library::onSongSelect(std::function<void(Song*)> handler) {
+    this->songSelectedHandler = handler;
+}
+
+void musicus::Library::readTagAndStore(Song* t) {
+    ID3Tag tag(t->getFile());
+    t->setArtist(tag.getField(ID3Tag_Field::ARTIST));
+    t->setAlbum(tag.getField(ID3Tag_Field::ALBUM));
+    t->setSongName(tag.getField(ID3Tag_Field::TITLE));
+    t->setTrack(tag.getField(ID3Tag_Field::TRACK));
+    t->setComposer(tag.getField(ID3Tag_Field::COMPOSER));
+    if ( durationRequestHandler != nullptr ) {
+        double duration = durationRequestHandler(t->getFile());
+        t->setDuration( duration == 0 ? "" : create_timestring(duration) );
+    }
 }
 
 bool musicus::Library::saveLibrary() {
@@ -333,17 +355,55 @@ bool musicus::Library::saveLibrary() {
     return true;
 }
 
-musicus::SongImage musicus::Library::loadSongImage(Song *t) {
-    ID3Tag tag(t->getFile());
-    ID3_PictureFrame *frame = tag.getPicture();
-    SongImage img;
-    if ( frame != nullptr ) {
-        img.data = frame->data;
-        img.size = frame->size;
-    } else {
-        img.size = 0;
+void musicus::Library::selectAlbumAt(int index) {
+    if (selectedArtist != nullptr && index < selectedArtist->getAlbums()->size()) {
+        selectedAlbum = selectedArtist->getAlbums()->at(index);
+        if (albumSelectedHandler) {
+            albumSelectedHandler();
+        }
     }
-    return img;
+}
+
+void musicus::Library::selectArtistAt(int index) {
+    if (index < artists->size()) {
+        selectedArtist = artists->at(index);
+        if (artistSelectedHandler) {
+            artistSelectedHandler();
+        }
+    }
+}
+
+void musicus::Library::selectSong(Song* song) {
+    if (song == nullptr) return;
+    selectedSong = song;
+    if (songSelectedHandler) {
+        songSelectedHandler(selectedSong);
+    }
+}
+
+void musicus::Library::selectSongAt(int index) {
+    if (selectedAlbum != nullptr && index < selectedAlbum->getSongs()->size()) {
+        selectedSong = selectedAlbum->getSongs()->at(index);
+        if (songSelectedHandler) {
+            songSelectedHandler(selectedSong);
+        }
+    }
+}
+
+void musicus::Library::setDurationRequestHandler(std::function<double(string)> handler) {
+    this->durationRequestHandler = handler;
+}
+
+void musicus::Library::setLibraryLoadingEventHandler(void(*handler)()) {
+    libraryLoadingHandler = handler;
+}
+
+void musicus::Library::setLibraryReadyEventHandler(void(*handler)()) {
+    libraryReadyHandler = handler;
+}
+
+void musicus::Library::setPlaylistsChangedHandler(std::function<void()> handler) {
+    playlistsChangedHandler = handler;
 }
 
 void musicus::Library::sortLibrary() {

@@ -3,7 +3,7 @@
 #include <functional>
 #include <vector>
 #include <JuceHeader.h>
-#include "Playlist.h"
+#include "Library.h"
 #include "PlaylistTableModel.h"
 
 namespace musicus {
@@ -12,9 +12,7 @@ class PlaylistComponent : public juce::Component, private juce::ListBoxModel {
 public:
     PlaylistComponent();
 
-    void setPlaylists(const std::vector<Playlist*>& playlists);
-    void setPlaylist(Playlist* playlist);
-    Playlist* getPlaylist() const;
+    void setLibrary(Library* library);
     void setSongSelectedHandler(std::function<void(Song*)> handler);
     void setPlaylistCreatedHandler(std::function<void(const juce::String&)> handler);
     void resized() override;
@@ -30,7 +28,7 @@ private:
     juce::ListBox playlistBox;
     PlaylistTableModel songsTableModel;
     juce::TableListBox songsTable;
-    std::vector<Playlist*> playlists;
+    Library* library = nullptr;
     Playlist* selectedPlaylist = nullptr;
     std::function<void(Song*)> songSelectedHandler;
     juce::Label noPlaylistLabel;

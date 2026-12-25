@@ -93,17 +93,18 @@ void musicus::LibraryTableModel::cellClicked(int rowNumber, int columnId, const 
 
 void musicus::LibraryTableModel::showPopupMenuForRow(int rowNumber, int columnId, const juce::MouseEvent &event) {
     juce::PopupMenu menu;
-    menu.addItem (1, "Add to Playlist");
+    juce::PopupMenu playlistMenu;
+    
+    for (const auto& p : *library->getPlaylists()) {
+        playlistMenu.addItem(p->getId(), p->getName());
+    }
+    menu.addSubMenu("Add to Playlist", playlistMenu, library->hasPlaylists());
     auto options = juce::PopupMenu::Options()
                                .withTargetComponent (nullptr)
                                .withMousePosition();
-    menu.showMenuAsync (options, [this, rowNumber] (int result) {
-        if (result == 0)
-            return; // menu dismissed
-        if (result == 1 ) {
-            juce::NativeMessageBox::showMessageBoxAsync(juce::MessageBoxIconType::InfoIcon,
-                                                        "Add song to playlist",
-                                                        "Add song " + library->getSongNameAt(rowNumber) + " to playlist");
-        }
+    Song* s = library->getSongOfSelectedAlbumAt(rowNumber);
+    menu.showMenuAsync (options, [this, s] (int result) {
+        if ( result == 0 ) return; // Menu dismissed
+        library->addSongToPlaylist(result, s);
     });
 }

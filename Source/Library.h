@@ -3,6 +3,7 @@
 #include <vector>
 #include <functional>
 #include "Artist.h"
+#include "Playlist.h"
 
 namespace musicus {
 
@@ -17,6 +18,7 @@ namespace musicus {
     private:
         string root_directory;
         vector<Artist*>* artists;
+        vector<Playlist*>* playlists;
         LibraryStatus status = LibraryStatus::EMPTY;
         Artist* selectedArtist = nullptr;
         Album* selectedAlbum = nullptr;
@@ -27,6 +29,7 @@ namespace musicus {
         std::function<void()> albumSelectedHandler;
         std::function<void(Song*)> songSelectedHandler;
         std::function<double(string)> durationRequestHandler;
+        std::function<void()> playlistsChangedHandler;
 
         Song* createSongFromFile(string);
         void addSong(Song*);
@@ -35,61 +38,49 @@ namespace musicus {
     public:
         Library();
 
-        bool initializeNewLibrary(string root_directory);
-
-        LibraryStatus getLibraryStatus();
-
-        int getArtistCount();
-
-        string getArtistNameAt(int);
-
-        void setLibraryReadyEventHandler(void(*handler)());
-
-        void setLibraryLoadingEventHandler(void(*handler)());
-
-        void selectArtistAt(int);
-
-        void selectAlbumAt(int);
-
-        void selectSongAt(int);
-
-        Song* getSongOfSelectedAlbumAt(int);
+        void addSongToPlaylist(int playlistId, Song* song);
+        void createPlaylist(string name);
 
         string getAlbumNameAt(int);
-
-        string getSongNameAt(int);
-        
-        string getSongTrackAt(int);
-        
-        string getSongDurationAt(int);
-
-        bool hasSelectedArtist();
-
-        bool hasSelectedAlbum();
-
-        Artist* getSelectedArtist() const;
-
+        int getArtistCount();
+        string getArtistNameAt(int);
+        LibraryStatus getLibraryStatus();
+        Playlist* getPlaylist(int id);
+        vector<Playlist*>* getPlaylists() const;
         Album* getSelectedAlbum() const;
-
+        Artist* getSelectedArtist() const;
         Song* getSelectedSong() const;
+        string getSongDurationAt(int);
+        string getSongNameAt(int);
+        Song* getSongOfSelectedAlbumAt(int);
+        string getSongTrackAt(int);
 
+        bool hasPlaylists() const;
+        bool hasSelectedAlbum();
+        bool hasSelectedArtist();
         bool hasSelectedSong();
 
-        void onArtistSelect(std::function<void()> handler);
+        bool initializeNewLibrary(string root_directory);
+        bool loadLibrary(string root_directory);
+        SongImage loadSongImage(Song *);
 
         void onAlbumSelect(std::function<void()> handler);
-
+        void onArtistSelect(std::function<void()> handler);
         void onSongSelect(std::function<void(Song*)> handler);
-        
-        void setDurationRequestHandler(std::function<double(string)> handler);
-        
-        bool loadLibrary(string root_directory);
 
         bool saveLibrary();
-        
-        SongImage loadSongImage(Song *);
-        
+
+        void selectAlbumAt(int);
+        void selectArtistAt(int);
+        void selectSong(Song* song);
+        void selectSongAt(int);
+
+        void setDurationRequestHandler(std::function<double(string)> handler);
+        void setLibraryLoadingEventHandler(void(*handler)());
+        void setLibraryReadyEventHandler(void(*handler)());
+        void setPlaylistsChangedHandler(std::function<void()> handler);
+
         void sortLibrary();
-        
+
     };
 }
