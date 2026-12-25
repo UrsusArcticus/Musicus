@@ -10,6 +10,7 @@
 #include <vector>
 #include <fstream>
 #include <algorithm>
+#include <unordered_map>
 
 namespace fs = std::filesystem;
 
@@ -241,11 +242,16 @@ bool musicus::Library::initializeNewLibrary(string root_directory) {
 
 bool musicus::Library::loadLibrary(string root_directory) {
     if (this->status != LibraryStatus::EMPTY) return false;
+
+    this->root_directory = root_directory;
     simdjson::ondemand::parser parser;
     string fp = root_directory + "/.metadata.musicuslib";
     auto text = simdjson::padded_string::load(fp);
     auto document = parser.iterate(text);
     auto root_object = document.get_object();
+
+    std::unordered_map<string, Song*> songsByUid;
+
     auto data = root_object.find_field("library");
     for (auto artist_object : data.get_array()) {
         Artist *artist = new Artist(string{artist_object.find_field("n").get_string().value()});
@@ -261,13 +267,39 @@ bool musicus::Library::loadLibrary(string root_directory) {
                 song->setTrack(string{song_object.find_field("t").get_string().value()});
                 song->setDuration(string{song_object.find_field("d").get_string().value()});
                 song->setComposer(string{song_object.find_field("c").get_string().value()});
+
+                string uid = string{song_object.find_field("uid").get_string().value()};
+                song->setUid(uid);
+                if (!uid.empty()) {
+                    songsByUid[uid] = song;
+                }
+
                 album->addSong(song);
             }
             artist->addAlbum(album);
         }
         artists->push_back(artist);
     }
-    this->root_directory = root_directory;
+
+    playlists->clear();
+    auto playlists_field = root_object.find_field("playlists");
+    int playlistId = 1;
+    for (auto playlist_object : playlists_field.get_array()) {
+        string name = string{playlist_object.find_field("name").get_string().value()};
+        Playlist* playlist = new Playlist(name);
+        playlist->setId(playlistId++);
+
+        for (auto song_uid_object : playlist_object.find_field("songs").get_array()) {
+            string uid = string{song_uid_object.get_string().value()};
+            auto it = songsByUid.find(uid);
+            if (it != songsByUid.end()) {
+                playlist->addSong(it->second);
+            }
+        }
+        playlists->push_back(playlist);
+    }
+
+    this->status = LibraryStatus::LOADED;
     return true;
 }
 
