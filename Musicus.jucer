@@ -9,6 +9,10 @@
             file="Resources/musicus-icon.png"/>
     </GROUP>
     <GROUP id="{F9244B22-8679-E61E-AFD1-8819743430A6}" name="Source">
+      <FILE id="bnfmGA" name="AnalysisAudioTransportSource.cpp" compile="1"
+            resource="0" file="Source/AnalysisAudioTransportSource.cpp"/>
+      <FILE id="lYTmuD" name="AnalysisAudioTransportSource.h" compile="0"
+            resource="0" file="Source/AnalysisAudioTransportSource.h"/>
       <FILE id="HgsdyM" name="Album.cpp" compile="1" resource="0" file="Source/Album.cpp"/>
       <FILE id="Pj83QV" name="Album.h" compile="0" resource="0" file="Source/Album.h"/>
       <FILE id="T0O7rM" name="Artist.cpp" compile="1" resource="0" file="Source/Artist.cpp"/>
@@ -19,20 +23,22 @@
             file="Source/EqualizerAnimation.cpp"/>
       <FILE id="QhbRdZ" name="EqualizerAnimation.h" compile="0" resource="0"
             file="Source/EqualizerAnimation.h"/>
+      <FILE id="LoadAnim1" name="LoadAnimation.cpp" compile="1" resource="0"
+            file="Source/LoadAnimation.cpp"/>
+      <FILE id="LoadAnim2" name="LoadAnimation.h" compile="0" resource="0"
+            file="Source/LoadAnimation.h"/>
       <FILE id="rQbL3Q" name="FFTAnalysisComponent.cpp" compile="1" resource="0"
             file="Source/FFTAnalysisComponent.cpp"/>
       <FILE id="WDcjHY" name="FFTAnalysisComponent.h" compile="0" resource="0"
             file="Source/FFTAnalysisComponent.h"/>
-      <FILE id="mDeJpK" name="FFTAudioTransportSource.cpp" compile="1" resource="0"
-            file="Source/FFTAudioTransportSource.cpp"/>
-      <FILE id="z5ElY7" name="FFTAudioTransportSource.h" compile="0" resource="0"
-            file="Source/FFTAudioTransportSource.h"/>
       <FILE id="q4WZew" name="ID3Tag.cpp" compile="1" resource="0" file="Source/ID3Tag.cpp"/>
       <FILE id="SmEITr" name="ID3Tag.h" compile="0" resource="0" file="Source/ID3Tag.h"/>
       <FILE id="WDKwMv" name="Library.cpp" compile="1" resource="0" file="Source/Library.cpp"/>
       <FILE id="sxQ7R9" name="Library.h" compile="0" resource="0" file="Source/Library.h"/>
-      <FILE id="LComp01" name="LibraryComponent.cpp" compile="1" resource="0" file="Source/LibraryComponent.cpp"/>
-      <FILE id="LComp02" name="LibraryComponent.h" compile="0" resource="0" file="Source/LibraryComponent.h"/>
+      <FILE id="LComp01" name="LibraryComponent.cpp" compile="1" resource="0"
+            file="Source/LibraryComponent.cpp"/>
+      <FILE id="LComp02" name="LibraryComponent.h" compile="0" resource="0"
+            file="Source/LibraryComponent.h"/>
       <FILE id="kIQpWT" name="Main.cpp" compile="1" resource="0" file="Source/Main.cpp"/>
       <FILE id="sAnlgP" name="MainComponent.cpp" compile="1" resource="0"
             file="Source/MainComponent.cpp"/>
@@ -43,10 +49,14 @@
             file="Source/LibraryTableModel.h"/>
       <FILE id="Plst001" name="Playlist.cpp" compile="1" resource="0" file="Source/Playlist.cpp"/>
       <FILE id="Plst002" name="Playlist.h" compile="0" resource="0" file="Source/Playlist.h"/>
-      <FILE id="Plst003" name="PlaylistComponent.cpp" compile="1" resource="0" file="Source/PlaylistComponent.cpp"/>
-      <FILE id="Plst004" name="PlaylistComponent.h" compile="0" resource="0" file="Source/PlaylistComponent.h"/>
-      <FILE id="Plst005" name="PlaylistTableModel.cpp" compile="1" resource="0" file="Source/PlaylistTableModel.cpp"/>
-      <FILE id="Plst006" name="PlaylistTableModel.h" compile="0" resource="0" file="Source/PlaylistTableModel.h"/>
+      <FILE id="Plst003" name="PlaylistComponent.cpp" compile="1" resource="0"
+            file="Source/PlaylistComponent.cpp"/>
+      <FILE id="Plst004" name="PlaylistComponent.h" compile="0" resource="0"
+            file="Source/PlaylistComponent.h"/>
+      <FILE id="Plst005" name="PlaylistTableModel.cpp" compile="1" resource="0"
+            file="Source/PlaylistTableModel.cpp"/>
+      <FILE id="Plst006" name="PlaylistTableModel.h" compile="0" resource="0"
+            file="Source/PlaylistTableModel.h"/>
       <FILE id="oGID6l" name="simdjson.cpp" compile="1" resource="0" file="Source/simdjson.cpp"/>
       <FILE id="Ati3yX" name="simdjson.h" compile="0" resource="0" file="Source/simdjson.h"/>
       <FILE id="lv6gul" name="Song.cpp" compile="1" resource="0" file="Source/Song.cpp"/>

@@ -9,10 +9,12 @@
 #include "Timer.h"
 #include "FFTAnalysisComponent.h"
 #include "EqualizerAnimation.h"
+#include "LoadAnimation.h"
 
 enum MusicusViewType {
     EMPTY,
-    LIBRARY
+    LIBRARY,
+    SCANNING
 };
 
 class MainComponent  : public juce::Component
@@ -29,6 +31,7 @@ public:
     void set_library_created_handler(std::function<void(string)> f);
     musicus::Library* getMusicLibrary() { return musicLibrary; }
     void showLibraryView();
+    void showLoadAnimation();
 
 private:
     juce::TabbedComponent mainTabbedComponent{ juce::TabbedButtonBar::TabsAtTop };
@@ -49,6 +52,7 @@ private:
     juce::ImageComponent songImage;
     FFTAnalysisComponent fftAnalysis;
     EqualizerAnimation equalizerAnimation;
+    LoadAnimation loadAnimation;
 
     juce::AudioFormatManager formatManager;
     std::unique_ptr<juce::AudioFormatReaderSource> readerSource;

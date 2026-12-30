@@ -48,6 +48,8 @@ MainComponent::MainComponent() {
         }
         return 0.0;
     });
+    addChildComponent(loadAnimation);
+    loadAnimation.toFront(false);
 }
 
 MainComponent::~MainComponent() {
@@ -78,6 +80,8 @@ void MainComponent::resized() {
             this->repaint();
         }
     }
+    loadAnimation.setBounds(0, 0, getWidth(), getHeight());
+    loadAnimation.toFront(false);
 }
 
 void MainComponent::set_library_created_handler(std::function<void(string)> f) {
@@ -99,6 +103,11 @@ void MainComponent::showLibraryView() {
 
     view = MusicusViewType::LIBRARY;
     resized();
+}
+
+void MainComponent::showLoadAnimation() {
+    loadAnimation.setVisible(true);
+    loadAnimation.toFront(true);
 }
 
 void MainComponent::createNewLibrary() {
