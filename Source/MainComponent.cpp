@@ -48,6 +48,19 @@ MainComponent::MainComponent() {
         }
         return 0.0;
     });
+    musicLibrary->setLibraryInitializationEventHandler([this](InitializationStatus status, double percentage) {
+        if (status == STARTED) {
+            showProgressBar();
+        } else if (status == FILE_PROCESSED) {
+            loadAnimation.setProgress(percentage);
+        } else if (status == FINISHED) {
+            if ( this->library_created_event != nullptr ) {
+                library_created_event(musicLibrary->getRootDirectory());
+            }
+            loadAnimation.setVisible(false);
+            showLibraryView();
+        }
+    });
     addChildComponent(loadAnimation);
     loadAnimation.toFront(false);
 }
@@ -84,7 +97,15 @@ void MainComponent::resized() {
     loadAnimation.toFront(false);
 }
 
-void MainComponent::set_library_created_handler(std::function<void(string)> f) {
+void MainComponent::saveLibraryAndQuit() {
+    loadAnimation.setStyle(SPINNER);
+    showLoadAnimation("Save Library Data");
+    musicLibrary->saveLibrary([this](bool saved) {
+        juce::JUCEApplication::getInstance()->systemRequestedQuit();
+    });
+}
+
+void MainComponent::setLibraryCreatedHandler(std::function<void(string)> f) {
     this->library_created_event = f;
 }
 
@@ -105,9 +126,16 @@ void MainComponent::showLibraryView() {
     resized();
 }
 
-void MainComponent::showLoadAnimation() {
+void MainComponent::showLoadAnimation(string text) {
     loadAnimation.setVisible(true);
+    loadAnimation.setText(text);
     loadAnimation.toFront(true);
+}
+
+void MainComponent::showProgressBar() {
+    loadAnimation.setStyle(PROGRESS_BAR);
+    loadAnimation.setProgress(0.0);
+    showLoadAnimation("Creating library");
 }
 
 void MainComponent::createNewLibrary() {
@@ -118,11 +146,9 @@ void MainComponent::createNewLibrary() {
         auto result = chooser.getURLResult();
         auto path = result.isLocalFile() ? result.getLocalFile().getFullPathName() : result.toString (true);
         if (path.compare("")) {
+            createNewLibBtn.setVisible(false);
+            showProgressBar();
             musicLibrary->initializeNewLibrary(path.toStdString());
-            if ( this->library_created_event != nullptr ) {
-                library_created_event(path.toStdString());
-            }
-            showLibraryView();
         }
     };
     fc->launchAsync (FileBrowserComponent::openMode | FileBrowserComponent::canSelectDirectories, librarySelectCallback);

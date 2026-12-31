@@ -28,10 +28,12 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
     
-    void set_library_created_handler(std::function<void(string)> f);
+    void saveLibraryAndQuit();
+    void setLibraryCreatedHandler(std::function<void(string)> f);
     musicus::Library* getMusicLibrary() { return musicLibrary; }
     void showLibraryView();
-    void showLoadAnimation();
+    void showLoadAnimation(string);
+    void showProgressBar();
 
 private:
     juce::TabbedComponent mainTabbedComponent{ juce::TabbedButtonBar::TabsAtTop };

@@ -11,11 +11,14 @@
 #include <fstream>
 #include <algorithm>
 #include <unordered_map>
+#include <thread>
+#include <chrono>
 
 namespace fs = std::filesystem;
 
 using std::string;
 using std::vector;
+using std::thread;
 using musicus::Artist;
 using musicus::Album;
 using musicus::Song;
@@ -158,6 +161,10 @@ vector<Playlist*>* musicus::Library::getPlaylists() const {
     return playlists;
 }
 
+string musicus::Library::getRootDirectory() const {
+    return root_directory;
+}
+
 Album* musicus::Library::getSelectedAlbum() const {
     return selectedAlbum;
 }
@@ -226,18 +233,39 @@ bool musicus::Library::hasSongInAnyPlaylist(Song* song) {
     return false;
 }
 
-bool musicus::Library::initializeNewLibrary(string root_directory) {
+void musicus::Library::initializeNewLibrary(string root_directory) {
     this->root_directory = root_directory;
-    for (const auto & entry : fs::recursive_directory_iterator(root_directory)) {
-        string f = entry.path();
-        if (has_audiofile_ending(f)) {
-            this->addSong(this->createSongFromFile(f));
+    if (libraryInitializationEventHandler)
+        juce::MessageManager::callAsync([this] {
+            libraryInitializationEventHandler(InitializationStatus::STARTED, 0.0);
+        });
+
+    std::thread([this]() {
+        std::vector<string> audioFiles;
+        for (const auto& entry : fs::recursive_directory_iterator(this->root_directory)) {
+            if (entry.is_regular_file() && has_audiofile_ending(entry.path().string()))
+                audioFiles.push_back(entry.path().string());
         }
-    }
-    std::sort(artists->begin(), artists->end());
-    sortLibrary();
-    this->status = LibraryStatus::MODIFIED;
-    return true;
+        
+        std::size_t processedFiles = 0;
+        for (const auto& file : audioFiles) {
+            addSong(createSongFromFile(file));
+            ++processedFiles;
+            if (libraryInitializationEventHandler) {
+                const double percentage = 100.0 * processedFiles / audioFiles.size();
+                juce::MessageManager::callAsync([this, percentage] {
+                    libraryInitializationEventHandler(InitializationStatus::FILE_PROCESSED, percentage);
+                });
+            }
+        }
+        
+        sortLibrary();
+        this->status = LibraryStatus::MODIFIED;
+        if (libraryInitializationEventHandler)
+            juce::MessageManager::callAsync([this] {
+                libraryInitializationEventHandler(InitializationStatus::FINISHED, 100.0);
+            });
+    }).detach();
 }
 
 bool musicus::Library::loadLibrary(string root_directory) {
@@ -342,7 +370,8 @@ void musicus::Library::readTagAndStore(Song* t) {
 }
 
 bool musicus::Library::saveLibrary() {
-    if ( this->status != LibraryStatus::MODIFIED) return false;
+    string fp = root_directory + "/.metadata.musicuslib";
+    if ( std::ifstream(fp).good() && this->status != LibraryStatus::MODIFIED) return false;
     simdjson::builder::string_builder builder;
     builder.start_object();
     builder.escape_and_append_with_quotes("library");
@@ -440,7 +469,6 @@ bool musicus::Library::saveLibrary() {
     builder.end_array();
     builder.end_object();
     std::string_view contents{builder};
-    string fp = root_directory + "/.metadata.musicuslib";
     std::ofstream file{fp, std::ios::out | std::ios::trunc};
     if (!file.is_open()) {
         return false;
@@ -449,6 +477,17 @@ bool musicus::Library::saveLibrary() {
     file.close();
     this->status = LibraryStatus::LOADED;
     return true;
+}
+
+void musicus::Library::saveLibrary(std::function<void(bool)> callback) {
+    std::thread([this, callback] {
+        const bool saved = this->saveLibrary();
+        juce::MessageManager::callAsync([callback, saved] {
+            if (callback) {
+                callback(saved);
+            }
+        });
+    }).detach();
 }
 
 void musicus::Library::selectAlbumAt(int index) {
@@ -490,12 +529,8 @@ void musicus::Library::setDurationRequestHandler(std::function<double(string)> h
     this->durationRequestHandler = handler;
 }
 
-void musicus::Library::setLibraryLoadingEventHandler(void(*handler)()) {
-    libraryLoadingHandler = handler;
-}
-
-void musicus::Library::setLibraryReadyEventHandler(void(*handler)()) {
-    libraryReadyHandler = handler;
+void musicus::Library::setLibraryInitializationEventHandler(std::function<void(InitializationStatus, double)> handler) {
+    libraryInitializationEventHandler = handler;
 }
 
 void musicus::Library::setPlaylistsChangedHandler(std::function<void()> handler) {

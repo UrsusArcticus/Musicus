@@ -61,6 +61,7 @@ public:
     {
         MainComponent *mainCmp;
         musicus::Config *config;
+        bool saving = false;
     public:
         MainWindow (juce::String name)
             : DocumentWindow (name,
@@ -70,7 +71,7 @@ public:
         {
             setUsingNativeTitleBar (true);
             mainCmp = new MainComponent();
-            mainCmp->set_library_created_handler([this](string path) { config->setLibraryPath(path);});
+            mainCmp->setLibraryCreatedHandler([this](string path) { config->setLibraryPath(path);});
             setContentOwned (mainCmp, true);
             config = new musicus::Config();
             bool configLoaded = config->loadConfig();
@@ -103,14 +104,15 @@ public:
 
         void closeButtonPressed() override
         {
-            saveState();
-            JUCEApplication::getInstance()->systemRequestedQuit();
+            if ( saving ) return;
+            saveStateAndQuit();
         }
         
-        void saveState() {
+        void saveStateAndQuit() {
+            saving = true;
             config->setWindowState(getWindowStateAsString().toStdString());
             config->saveConfig();
-            mainCmp->getMusicLibrary()->saveLibrary();
+            mainCmp->saveLibraryAndQuit();
         }
 
         /* Note: Be careful if you override any DocumentWindow methods - the base
