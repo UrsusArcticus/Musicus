@@ -54,10 +54,13 @@ enum ID3Tag_Field {
 
 class ID3Tag {
     bool initialized = false;
-    ID3_Header* header;
+    ID3_Header* header = nullptr;
     std::vector<ID3_Frame*> frames;
 public:
     ID3Tag(std::string file);
+    ~ID3Tag();
+    ID3Tag(const ID3Tag&) = delete;
+    ID3Tag& operator=(const ID3Tag&) = delete;
     ID3_Frame* getFrame(ID3Tag_Field field);
     std::string getField(ID3Tag_Field field);
     std::string getFieldAsUtf8(ID3Tag_Field field);

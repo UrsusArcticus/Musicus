@@ -160,7 +160,7 @@ musicus::ID3Tag::ID3Tag(string file_name) {
         }
         this->header = header;
         if ( header->has_extended_header ) {
-            char* extended_header_buffer = new char[4];// For now we skip the extended header; read only size field to skip it
+            char extended_header_buffer[4]{};
             file.read(extended_header_buffer, 4);
             int es = read_int_from_bytes(extended_header_buffer, 0);
             file.seekg(ID3_HEADER_SIZE + es);
@@ -182,6 +182,14 @@ musicus::ID3Tag::ID3Tag(string file_name) {
         delete[] tagdata_buffer;
     }
     initialized = true;
+}
+
+musicus::ID3Tag::~ID3Tag() {
+    for (auto* frame : frames) {
+        delete[] frame->body;
+        delete frame;
+    }
+    delete header;
 }
 
 ID3_Frame* musicus::ID3Tag::getFrame(ID3Tag_Field field) {

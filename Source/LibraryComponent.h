@@ -2,7 +2,7 @@
 
 #include <functional>
 #include <JuceHeader.h>
-#include "Library.h"
+#include "AlbumView.h"
 #include "LibraryTableModel.h"
 
 namespace musicus {
@@ -19,10 +19,9 @@ public:
 
 private:
     LibraryTableModel artistTableModel{MusicusTableType::ARTISTS};
-    LibraryTableModel albumTableModel{MusicusTableType::ALBUMS};
     LibraryTableModel songTableModel{MusicusTableType::SONGS};
     juce::TableListBox artistTable;
-    juce::TableListBox albumTable;
+    AlbumView albumView;
     juce::TableListBox songTable;
     Library* library = nullptr;
     std::function<void(Song*)> songSelectedHandler;

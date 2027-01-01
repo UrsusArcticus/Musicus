@@ -5,8 +5,6 @@ namespace musicus {
 LibraryComponent::LibraryComponent() {
     artistTableModel.setColours(getLookAndFeel().findColour(juce::ListBox::textColourId),
                                 getLookAndFeel().findColour(juce::ListBox::backgroundColourId));
-    albumTableModel.setColours(getLookAndFeel().findColour(juce::ListBox::textColourId),
-                               getLookAndFeel().findColour(juce::ListBox::backgroundColourId));
     songTableModel.setColours(getLookAndFeel().findColour(juce::ListBox::textColourId),
                               getLookAndFeel().findColour(juce::ListBox::backgroundColourId));
 
@@ -14,9 +12,7 @@ LibraryComponent::LibraryComponent() {
     artistTable.getHeader().addColumn("Artist", 1, 200);
     artistTable.setModel(&artistTableModel);
 
-    addAndMakeVisible(albumTable);
-    albumTable.getHeader().addColumn("Album", 1, 200);
-    albumTable.setModel(&albumTableModel);
+    addAndMakeVisible(albumView);
 
     addAndMakeVisible(songTable);
     songTable.getHeader().addColumn("Track", 1, 50);
@@ -28,16 +24,13 @@ LibraryComponent::LibraryComponent() {
 void LibraryComponent::setLibrary(Library* newLibrary) {
     library = newLibrary;
     artistTableModel.setLibrary(library);
-    albumTableModel.setLibrary(library);
     songTableModel.setLibrary(library);
 
     if (library != nullptr) {
         library->onArtistSelect([this] {
-            albumTable.deselectAllRows();
             songTable.deselectAllRows();
-            albumTable.updateContent();
+            albumView.refresh();
             songTable.updateContent();
-            albumTable.repaint();
             songTable.repaint();
         });
         library->onAlbumSelect([this] {
@@ -65,7 +58,7 @@ void LibraryComponent::setSongSelectedHandler(std::function<void(Song*)> handler
 
 void LibraryComponent::refresh() {
     artistTable.updateContent();
-    albumTable.updateContent();
+    albumView.setLibrary(library);
     songTable.updateContent();
     repaint();
 }
@@ -77,7 +70,7 @@ void LibraryComponent::resized() {
     const int albumWidth = bounds.getWidth() - artistWidth - songWidth;
 
     artistTable.setBounds(bounds.removeFromLeft(artistWidth));
-    albumTable.setBounds(bounds.removeFromLeft(albumWidth));
+    albumView.setBounds(bounds.removeFromLeft(albumWidth));
     songTable.setBounds(bounds);
 }
 

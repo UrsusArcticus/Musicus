@@ -35,6 +35,8 @@
       <FILE id="SmEITr" name="ID3Tag.h" compile="0" resource="0" file="Source/ID3Tag.h"/>
       <FILE id="WDKwMv" name="Library.cpp" compile="1" resource="0" file="Source/Library.cpp"/>
       <FILE id="sxQ7R9" name="Library.h" compile="0" resource="0" file="Source/Library.h"/>
+      <FILE id="AlbV01" name="AlbumView.h" compile="0" resource="0" file="Source/AlbumView.h"/>
+      <FILE id="AlbV02" name="AlbumView.cpp" compile="1" resource="0" file="Source/AlbumView.cpp"/>
       <FILE id="LComp01" name="LibraryComponent.cpp" compile="1" resource="0"
             file="Source/LibraryComponent.cpp"/>
       <FILE id="LComp02" name="LibraryComponent.h" compile="0" resource="0"
